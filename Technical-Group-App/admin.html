@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f6fa,#070d1c);--card:light-dark(#fff,#0f1830);--soft:light-dark(#edf2fd,#16224a);--ink:light-dark(#0b1430,#e9eefa);--mut:light-dark(#6b7690,#8f9bb5);--line:light-dark(#e6eaf2,#1e2a45);--pri:light-dark(#174583,#4a7fd6);--deep:#0f2c5e;--acc:#ce2027;--ok:#12a35f;--bad:#e0322a;--sh:0 6px 22px light-dark(#0a1e5014,#00000066)}
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fa,#070d1c);--card:light-dark(#fff,#0f1830);--soft:light-dark(#edf2fd,#16224a);--ink:light-dark(#0b1430,#e9eefa);--mut:light-dark(#6b7690,#8f9bb5);--line:light-dark(#e6eaf2,#1e2a45);--pri:light-dark(#1B4B8F,#4a7fd6);--deep:#0f2c5e;--acc:#D7262E;--ok:#12a35f;--bad:#e0322a;--sh:0 6px 22px light-dark(#0a1e5014,#00000066)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Cairo,system-ui,sans-serif;overflow-x:clip}
@@ -113,7 +113,7 @@ header h1 svg{width:34px;height:34px}
 .cx{background:none;border:0;color:var(--bad);font-weight:700;font-size:13px;padding:4px 0;align-self:flex-start;min-height:32px}
 .empty{text-align:center;color:var(--mut);padding:50px 10px}
 .new-flash{animation:fl 1.2s ease-out 2}
-@keyframes fl{0%{box-shadow:0 0 0 0 #ce202788}100%{box-shadow:0 0 0 14px #ce202700}}
+@keyframes fl{0%{box-shadow:0 0 0 0 #D7262E88}100%{box-shadow:0 0 0 14px #D7262E00}}
 </style>
 <main class="wrap" id="pOrders">
   <div class="stats" id="stats"></div>
@@ -265,7 +265,7 @@ const renderProducts=()=>{
 const watchProducts=()=>{unsub.push(db.collection('products').onSnapshot(s=>{products=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||0)-(b.order||0));renderProducts()}))};
 let editImg=null;
 const editP=id=>{
-  const p=products.find(x=>x.id==id)||{cat:'ac',inv:1,heat:1,w:5,hp:1.5,r:4.5,n:0,c:'#174583',k:'remote'};
+  const p=products.find(x=>x.id==id)||{cat:'ac',inv:1,heat:1,w:5,hp:1.5,r:4.5,n:0,c:'#1B4B8F',k:'remote'};
   editImg=p.img||null;const isNew=!id;
   open(`<div class="shd"><h2>${isNew?'منتج جديد':'تعديل منتج'}</h2><button class="x" data-close>×</button></div>
   <form id="pform" novalidate data-id="${esc(id||'')}">
@@ -278,7 +278,7 @@ const editP=id=>{
     <div class="g2"><label class="fld"><span>الماركة</span><input class="in" id="eB" dir="ltr" value="${esc(p.b||'')}"></label>
     <label class="fld"><span>القدرة (حصان)</span><select class="in" id="eHp">${[1.5,2.25,3,4,5].map(h=>`<option ${+p.hp==h?'selected':''}>${h}</option>`).join('')}</select></label></div>
     <div class="g2"><label class="fld"><span>الضمان (سنين)</span><input class="in" id="eW" type="number" value="${esc(p.w||5)}"></label>
-    <label class="fld"><span>لون الماركة</span><input class="in" id="eC" type="color" value="${esc(p.c||'#174583')}" style="padding:4px"></label></div>
+    <label class="fld"><span>لون الماركة</span><input class="in" id="eC" type="color" value="${esc(p.c||'#1B4B8F')}" style="padding:4px"></label></div>
     <label class="chk"><input type="checkbox" id="eInv" ${p.inv?'checked':''}>انفرتر</label>
     <label class="chk"><input type="checkbox" id="eHeat" ${p.heat?'checked':''}>بارد / ساخن</label>
    </div>
