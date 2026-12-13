@@ -84,6 +84,7 @@ main{padding:0 16px}
 .dots{display:flex;justify-content:center;gap:5px;margin-top:10px}
 .dots i{width:6px;height:6px;border-radius:3px;background:var(--line);transition:width .25s}.dots i.on{width:20px;background:var(--ink)}
 .acc{padding-top:4px}.acch{text-align:center;margin:10px 0 18px;display:flex;flex-direction:column;align-items:center}.acch .mark{width:64px;height:64px;border-radius:20px;padding:12px}.acch h2{font-size:22px;margin-top:12px}.acch p{color:var(--mut);font-size:14px;margin-top:4px;max-width:300px}
+.btn.abtn{background:#000;color:#fff}:root[data-theme=dark] .btn.abtn{background:#fff;color:#000}
 .btn.gbtn{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .ordiv{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:14px 0}.ordiv:before,.ordiv:after{content:"";flex:1;height:1px;background:var(--line)}
 .prof{display:flex;align-items:center;gap:12px}.prof .av{width:52px;height:52px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:700;flex:none}.prof b{font-size:17px}.prof small{display:block;color:var(--mut);font-size:13px}
@@ -576,7 +577,7 @@ const promoInit=()=>{
 };
 const go=v=>{view=views.includes(v)?v:'home';if(location.hash!='#'+view)history.replaceState(null,'','#'+view);close();render();window.scrollTo(0,0)};
 
-const toast=(m,i='check')=>{const el=$('#toast');el.innerHTML=ic(i)+esc(m);el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),1700)};
+const toast=(m,i='check')=>{const el=$('#toast');el.innerHTML=ic(i)+esc(m);el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),m.length>40?3500:1700)};
 const open=(h,full)=>{const s=$('#sheet');s.className='sheet'+(full?' full':'');s.innerHTML=h;s.scrollTop=0;$('#ov').classList.add('on');document.body.style.overflow='hidden'};
 const close=()=>{$('#ov').classList.remove('on');document.body.style.overflow=''};
 const bump=()=>{const d=$('#cartCount');if(d){d.classList.remove('bump');void d.offsetWidth;d.classList.add('bump')}};
@@ -712,8 +713,8 @@ window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h
 window.addEventListener('resize',()=>{const tp=$('#top');if(tp)document.documentElement.style.setProperty('--th',tp.offsetHeight-2+'px')});
 // ===== Customer accounts =====
 let auth=null,USER=null,PROF={},AM='in';
-Object.assign(T.ar,{account:'حسابي',acct:'حسابي',signin:'تسجيل الدخول',signup:'عمل حساب جديد',aEmail:'الإيميل',aPass:'الباسورد',aGoogle:'الدخول بحساب جوجل',aOr:'أو',aForgot:'نسيت الباسورد؟',aOut:'تسجيل الخروج',aSave:'حفظ البيانات',aSaved:'اتحفظت',aSub:'سجّل دخول عشان طلباتك وعنوانك يتحفظوا ويظهروا على أي موبايل',aReset:'بعتنالك إيميل تغيّر منه الباسورد',aHi:'أهلاً',aWelcome:'أهلاً بيك',aDeliv:'بيانات التوصيل',aNo:'معندكش حساب؟',aHave:'عندك حساب؟',aEmailFirst:'اكتب الإيميل الأول',aOrders:'طلب'});
-Object.assign(T.en,{account:'Account',acct:'My account',signin:'Sign in',signup:'Create account',aEmail:'Email',aPass:'Password',aGoogle:'Continue with Google',aOr:'or',aForgot:'Forgot password?',aOut:'Sign out',aSave:'Save details',aSaved:'Saved',aSub:'Sign in so your orders and address are saved on any phone',aReset:'We sent you an email to reset your password',aHi:'Hi',aWelcome:'Welcome',aDeliv:'Delivery details',aNo:'No account?',aHave:'Have an account?',aEmailFirst:'Enter your email first',aOrders:'orders'});
+Object.assign(T.ar,{account:'حسابي',acct:'حسابي',signin:'تسجيل الدخول',signup:'عمل حساب جديد',aEmail:'الإيميل',aPass:'الباسورد',aGoogle:'الدخول بحساب جوجل',aApple:'الدخول بحساب Apple',aAppleSoon:'الدخول بـ Apple هيكون متاح قريب، استخدم جوجل أو الإيميل دلوقتي',aOr:'أو',aForgot:'نسيت الباسورد؟',aOut:'تسجيل الخروج',aSave:'حفظ البيانات',aSaved:'اتحفظت',aSub:'سجّل دخول عشان طلباتك وعنوانك يتحفظوا ويظهروا على أي موبايل',aReset:'بعتنالك إيميل تغيّر منه الباسورد',aHi:'أهلاً',aWelcome:'أهلاً بيك',aDeliv:'بيانات التوصيل',aNo:'معندكش حساب؟',aHave:'عندك حساب؟',aEmailFirst:'اكتب الإيميل الأول',aOrders:'طلب'});
+Object.assign(T.en,{account:'Account',acct:'My account',signin:'Sign in',signup:'Create account',aEmail:'Email',aPass:'Password',aGoogle:'Continue with Google',aApple:'Continue with Apple',aAppleSoon:'Sign in with Apple is coming soon. Please use Google or email for now',aOr:'or',aForgot:'Forgot password?',aOut:'Sign out',aSave:'Save details',aSaved:'Saved',aSub:'Sign in so your orders and address are saved on any phone',aReset:'We sent you an email to reset your password',aHi:'Hi',aWelcome:'Welcome',aDeliv:'Delivery details',aNo:'No account?',aHave:'Have an account?',aEmailFirst:'Enter your email first',aOrders:'orders'});
 I.user='<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>';
 views.push('account');
 const GICON='<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.2-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.2-.1-2.4-.4-3.5z"/></svg>';
@@ -727,7 +728,8 @@ const prefill=()=>{if(!USER)return;const v={Name:PROF.name||USER.displayName||''
 new MutationObserver(prefill).observe(document.body,{childList:true,subtree:true});
 V.account=()=>{const ar=S.lang=='ar';
   if(!USER)return `<div class="acc"><div class="acch">${LOGO}<h2>${AM=='in'?t('signin'):t('signup')}</h2><p>${t('aSub')}</p></div>
-  <button class="btn gbtn full" data-act="gsign">${GICON}${t('aGoogle')}</button>
+  <button class="btn abtn full" data-act="asign"><svg width="18" height="20" viewBox="0 0 17 20" aria-hidden="true"><path fill="currentColor" d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9C3.6 4.8 2 5.8 1 7.4c-1.9 3.3-.5 8.2 1.4 10.9.9 1.3 2 2.8 3.4 2.7 1.4-.1 1.9-.9 3.5-.9s2.1.9 3.5.9c1.5 0 2.4-1.3 3.3-2.7 1-1.5 1.5-3 1.5-3.1-.1 0-2.5-1-2.5-4.6zM11.5 2.9c.7-.9 1.2-2.1 1.1-3.3-1 0-2.3.7-3.1 1.6-.7.8-1.3 2-1.1 3.2 1.2.1 2.3-.6 3.1-1.5z"/></svg>${t('aApple')}</button>
+  <button class="btn gbtn full" data-act="gsign" style="margin-top:10px">${GICON}${t('aGoogle')}</button>
   <div class="ordiv">${t('aOr')}</div>
   <form id="authForm" class="card" novalidate>
    ${AM=='up'?`<label class="fld"><span>${t('name')}</span><input class="in" id="aName" autocomplete="name"></label>`:''}
@@ -752,6 +754,7 @@ V.account=()=>{const ar=S.lang=='ar';
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
   if(a=='amode'){AM=AM=='in'?'up':'in';render()}
   else if(a=='gsign'){const au=await authReady;if(!au){toast(t('netErr'),'x');return}const pv=new firebase.auth.GoogleAuthProvider();try{await au.signInWithPopup(pv);toast(t('aWelcome'))}catch(er){if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment'].includes(er.code))au.signInWithRedirect(pv);else{const m=authErr(er);if(m)toast(m,'x')}}}
+  else if(a=='asign'){const au=await authReady;if(!au){toast(t('netErr'),'x');return}const pv=new firebase.auth.OAuthProvider('apple.com');pv.addScope('email');pv.addScope('name');pv.setCustomParameters({locale:S.lang=='ar'?'ar_SA':'en_US'});try{await au.signInWithPopup(pv);toast(t('aWelcome'))}catch(er){if(['auth/operation-not-allowed','auth/invalid-oauth-client-id','auth/invalid-credential','auth/internal-error'].includes(er.code))toast(t('aAppleSoon'),'x');else if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment'].includes(er.code))au.signInWithRedirect(pv);else{const m=authErr(er);if(m)toast(m,'x')}}}
   else if(a=='aforgot'){const em=($('#aEmail')||{}).value||'';if(!em.trim()){$('#aErr').textContent=t('aEmailFirst');return}const au=await authReady;try{await au.sendPasswordResetEmail(em.trim());$('#aErr').textContent='';toast(t('aReset'))}catch(er){$('#aErr').textContent=authErr(er)}}
   else if(a=='logout'){const au=await authReady;if(au)await au.signOut()}
 });
