@@ -99,7 +99,7 @@ main{padding:0 16px}
 .tech{background:linear-gradient(135deg,#0f2c5e,#174583);color:#fff;border-radius:22px;padding:18px;display:flex;gap:14px;align-items:center}
 .tech h3{font-size:18px;font-weight:800}
 .tech p{font-size:14px;opacity:.85;margin:4px 0 12px}
-.tech svg.big{width:96px;height:96px;flex:none}
+.tech .big{width:110px;height:110px;flex:none;border-radius:18px;object-fit:cover}
 .trust{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .trust div{background:var(--card);border-radius:16px;padding:12px 8px;text-align:center;font-size:13px;font-weight:700;box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center;gap:6px}
 .trust .ic{color:var(--ok);width:26px;height:26px}
@@ -110,7 +110,7 @@ main{padding:0 16px}
 .pc{background:var(--card);border-radius:18px;box-shadow:var(--sh);display:flex;flex-direction:column;cursor:pointer;overflow:hidden;text-align:start;transition:transform .15s}
 .pc:active{transform:scale(.98)}
 .pimg{position:relative;background:linear-gradient(160deg,var(--soft),var(--card));aspect-ratio:1/.8;display:grid;place-items:center;padding:12px}
-.pimg svg,.pimg img{width:100%;height:100%;object-fit:contain}
+.pimg svg,.pimg img{width:100%;height:100%;object-fit:contain}.pimg:has(.ph){padding:0}.pimg img.ph{object-fit:cover}
 .off{position:absolute;top:10px;inset-inline-start:10px;background:var(--acc);color:#fff;font-size:12px;font-weight:800;border-radius:8px;padding:0 7px}
 .fav{position:absolute;top:6px;inset-inline-end:6px;width:40px;height:40px;border-radius:50%;border:0;background:var(--card);color:var(--mut);display:grid;place-items:center;box-shadow:var(--sh)}
 .fav .ic{width:19px;height:19px}
@@ -180,7 +180,7 @@ textarea.in{height:auto;min-height:76px;padding:12px 14px}
 
 <style>
 .ci{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:10px;margin-bottom:10px}
-.ci .pimg{border-radius:14px;aspect-ratio:1;padding:6px}
+.ci .pimg{border-radius:14px;aspect-ratio:1;padding:6px}.ci .pimg:has(.ph){padding:0;overflow:hidden}
 .ci h3{font-size:14px;font-weight:700;line-height:1.35}
 .ci .row{margin-top:8px}
 .rm{width:40px;height:40px;border-radius:12px;border:0;background:#fdecec;color:#e0322a;display:grid;place-items:center}
@@ -232,7 +232,7 @@ nav.tabs .mid .ic{width:26px;height:26px}
 .shd h2{font-size:19px;font-weight:800}
 .x{width:44px;height:44px;border-radius:14px;border:0;background:var(--card);display:grid;place-items:center;box-shadow:var(--sh);flex:none}
 .dhero{position:relative;background:linear-gradient(160deg,var(--soft),var(--bg));padding:70px 24px 24px;aspect-ratio:1/.78;display:grid;place-items:center}
-.dhero svg,.dhero img{width:100%;height:100%;object-fit:contain}
+.dhero svg,.dhero img{width:100%;height:100%;object-fit:contain}.dhero:has(.ph){padding:0;aspect-ratio:4/3}.dhero img.ph{object-fit:cover}.demo{font-size:12px;color:var(--mut);margin:0}
 .dtop{position:absolute;top:calc(12px + env(safe-area-inset-top));inset-inline:16px;display:flex;justify-content:space-between}
 .dtop .fav{position:static;width:44px;height:44px}
 .dbody{padding:16px;display:flex;flex-direction:column;gap:12px}
@@ -414,7 +414,7 @@ bracket:'<g fill="none" stroke="#7d8aa3" stroke-width="11" stroke-linejoin="roun
 volt:'<rect x="60" y="20" width="100" height="104" rx="16" fill="#fff" stroke="#cfd8e6" stroke-width="2"/><rect x="74" y="34" width="72" height="30" rx="6" fill="#0b1430"/><text x="110" y="55" text-anchor="middle" font-size="16" font-weight="800" fill="#4ef08a" font-family="monospace">220V</text><path d="M110 72l-12 22h14l-7 20 20-27h-13l7-15z" fill="#ce2027"/>',
 filter:'<rect x="44" y="24" width="132" height="94" rx="12" fill="#fff" stroke="#cfd8e6" stroke-width="2"/><g stroke="#9cc0ff" stroke-width="3"><path d="M58 38h104M58 52h104M58 66h104M58 80h104M58 94h104M58 108h104"/></g>'
 };
-const pic=p=>p.img?`<img src="${esc(p.img)}" alt="" loading="lazy">`:p.b?acSvg(p.c):`<svg viewBox="0 0 220 150" aria-hidden="true">${PI[p.k]}</svg>`;
+const pic=p=>p.img?`<img class="ph" src="${esc(p.img)}" alt="" loading="lazy">`:p.b?acSvg(p.c):`<svg viewBox="0 0 220 150" aria-hidden="true">${PI[p.k]}</svg>`;
 
 let S={lang:'ar',cart:[],orders:[],fav:[],area:0};
 try{const s=JSON.parse(localStorage.getItem('tg-mkt')||'{}');for(const k in S)if(s[k]!==undefined&&typeof s[k]==typeof S[k])S[k]=s[k]}catch(e){}
@@ -450,17 +450,22 @@ const top=()=>{
   return `<div class="tr"><button class="ib" data-act="go" data-v="home" aria-label="${t('home')}">${ic('back','flip')}</button><h1 class="ttl">${title}</h1>${lang}${view!='cart'?cartBtn:''}</div>${view=='shop'?sbox:''}`;
 };
 
+// صور حقيقية مجانية من Unsplash و Pexels
+const UNS=(id,w,h)=>`https://images.unsplash.com/photo-${id}?w=${w}&h=${h}&fit=crop&q=70&auto=format`;
+const PEX=(id,w,h)=>`https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${w}&h=${h}&fit=crop`;
+const PH=[UNS('1761330440311-16e160cad236',900,500),UNS('1792799881226-e841c0f9c125',900,500),PEX('16695385',900,500)];
+const TECH=UNS('1792799881226-e841c0f9c125',300,300);
 const V={};
 V.home=()=>{
   const pc=['#0f2c5e','#ce2027','#174583'],pa=['shopinv','go:shop','go:services'],deg=['16°','20°','24°'];
   const cats=[['ac','go:shop',''],['bolt','shopinv',''],['box','svcgo:install','o'],['wrench','svcgo:maint','o'],['drop','svcgo:clean','o'],['gas','svcgo:gas','o'],['parts','go:parts',''],['tag','shopdeal','']];
   const brands=[...new Set(P.map(p=>p.b))];
   return `
-<div class="promos" id="promos">${T[S.lang].pr.map((x,i)=>`<div class="promo" style="background:${pc[i]}"><div><h3>${x[0]}</h3><p>${x[1]}</p><button data-act="${pa[i].split(':')[0]}" data-v="${pa[i].split(':')[1]||''}">${x[2]}</button></div><div>${acSvg(i==1?'#0f2c5e':'#ce2027',deg[i])}</div></div>`).join('')}</div>
+<div class="promos" id="promos">${T[S.lang].pr.map((x,i)=>`<div class="promo" style="background:linear-gradient(${S.lang=='ar'?'to left':'to right'},${pc[i]} 40%,${pc[i]}d9 60%,${pc[i]}33),url(${PH[i]}) ${S.lang=='ar'?'left':'right'} center/cover no-repeat ${pc[i]}"><div><h3>${x[0]}</h3><p>${x[1]}</p><button data-act="${pa[i].split(':')[0]}" data-v="${pa[i].split(':')[1]||''}">${x[2]}</button></div><div></div></div>`).join('')}</div>
 <div class="dots" id="pdots">${[0,1,2].map(i=>`<i class="${i?'':'on'}"></i>`).join('')}</div>
 <section class="sec"><div class="cats">${cats.map(([i,a,o],k)=>`<button class="cat" data-act="${a.split(':')[0]}" data-v="${a.split(':')[1]||''}"><span class="${o}">${ic(i)}</span>${T[S.lang].c[k]}</button>`).join('')}</div></section>
 <section class="sec"><div class="sh"><h2>${t('best')}</h2><button class="more" data-act="go" data-v="shop">${t('seeAll')}</button></div><div class="rail">${[...P].sort((a,b)=>b.n-a.n).slice(0,6).map(pcard).join('')}</div></section>
-<section class="sec"><div class="tech"><svg class="big" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="46" fill="#ffffff1f"/><circle cx="48" cy="36" r="14" fill="#ffd2b3"/><path d="M34 32a14 14 0 0 1 28 0z" fill="#ce2027"/><rect x="30" y="29" width="36" height="5" rx="2.5" fill="#ce2027"/><path d="M22 86a26 26 0 0 1 52 0z" fill="#fff"/><path d="M42 62h12v24H42z" fill="#174583"/><path d="M66 58l10-10 6 6-10 10" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/></svg><div><h3>${t('techT')}</h3><p>${t('techS')}</p><button class="btn acc" style="height:44px;font-size:15px" data-act="go" data-v="services">${t('bookNow')}</button></div></div></section>
+<section class="sec"><div class="tech"><img class="big" src="${TECH}" alt="" loading="lazy"><div><h3>${t('techT')}</h3><p>${t('techS')}</p><button class="btn acc" style="height:44px;font-size:15px" data-act="go" data-v="services">${t('bookNow')}</button></div></div></section>
 <section class="sec"><div class="sh"><h2>${t('brands')}</h2></div><div class="brands">${brands.map(b=>`<button data-act="shopbrand" data-v="${esc(b)}" style="color:${P.find(p=>p.b==b).c}">${esc(b)}</button>`).join('')}</div></section>
 <section class="sec"><div class="sh"><h2>${t('deals')}</h2><button class="more" data-act="shopdeal">${t('seeAll')}</button></div><div class="rail">${P.filter(p=>p.old).map(pcard).join('')}</div></section>
 <section class="sec"><div class="sh"><h2>${t('parts')}</h2><button class="more" data-act="go" data-v="parts">${t('seeAll')}</button></div><div class="rail">${R.map(pcard).join('')}</div></section>
@@ -586,7 +591,7 @@ const detail=id=>{
     <div class="spec">${ic('cash')}<small>${t('pay')}</small><b>${t('inst')}</b></div>
    </div>
    <div class="card"><label class="sw" style="margin:0;color:var(--ink);font-size:15px"><span>${t('withInst')} <b style="color:var(--pri)">+${money(instPrice(p.hp))}</b><small style="display:block;color:var(--mut);font-size:12px">${t('instNote')}</small></span><input type="checkbox" id="dInst" checked></label></div>`:''}
-   <p class="note" style="text-align:start;margin:0">${t('sample')}</p>
+   ${/^https?:/.test(p.img||'')?`<p class="demo">${S.lang=='ar'?'الصورة للتوضيح':'Illustrative photo'}</p>`:''}<p class="note" style="text-align:start;margin:0">${t('sample')}</p>
   </div>
   <div class="sbar"><div class="stp"><button data-act="dq" data-v="-1" aria-label="-">−</button><span id="dqV">${num(1)}</span><button data-act="dq" data-v="1" aria-label="+">+</button></div><button class="btn acc" style="flex:1" data-act="dadd" data-id="${p.id}">${ic('cart')}${t('add')}</button></div>`,true);
 };
