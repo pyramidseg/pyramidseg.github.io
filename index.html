@@ -20,7 +20,9 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Montserrat:wght@600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:light-dark(#F5F6F8,#0B0F17);--card:light-dark(#fff,#141A24);--soft:light-dark(#F1F3F6,#1B2230);--ink:light-dark(#111827,#F3F4F6);--mut:light-dark(#6B7280,#9CA3AF);--line:light-dark(#EAECEF,#242C39);--pri:light-dark(#1B4B8F,#6E9BEA);--tint:light-dark(#EAF0FA,#172338);--acc:#D7262E;--ok:#15803D;--sh:0 1px 2px light-dark(#1018280a,#0000),0 6px 18px light-dark(#1018280d,#0006);--nav:70px}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}
+:root{--grad:radial-gradient(120% 55% at 85% 0%,#C6D8F5 0%,rgba(198,216,245,0) 70%),radial-gradient(90% 45% at 0% 100%,#F7D3D6 0%,rgba(247,211,214,0) 70%),linear-gradient(180deg,#EEF3FA 0%,#F6F7F9 55%,#F8F4F5 100%)}:root[data-theme=dark]{--grad:radial-gradient(120% 55% at 85% 0%,#1F4078 0%,rgba(31,64,120,0) 70%),radial-gradient(90% 45% at 0% 100%,#4D1621 0%,rgba(77,22,33,0) 70%),linear-gradient(180deg,#0E1A30 0%,#0B0F17 55%,#100B0E 100%)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--grad);pointer-events:none}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg)}
 body{margin:0;color:var(--ink);font:16px/1.55 'IBM Plex Sans Arabic',system-ui,sans-serif;overflow-x:clip}
@@ -38,12 +40,12 @@ h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.25}
 #splash.gone{opacity:0;visibility:hidden}
 #splash svg{width:150px;height:auto}#splash b{display:block;font-size:40px;font-weight:800;letter-spacing:.06em;color:#1B4B8F;line-height:1}#splash small{display:block;margin-top:8px;font-size:11px;font-weight:600;letter-spacing:.18em;color:#D7262E}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}}
-.app{max-width:520px;margin:0 auto;min-height:100vh;background:var(--bg);padding-bottom:calc(var(--nav) + 28px + env(safe-area-inset-bottom))}
+.app{max-width:520px;margin:0 auto;min-height:100vh;background:transparent;padding-bottom:calc(var(--nav) + 28px + env(safe-area-inset-bottom))}
 </style>
 <div id="splash" role="img" aria-label="بيراميدز - قطع غيار تبريد وتكييف"><svg viewBox="0 0 240 160" aria-hidden="true"><defs><clipPath id="pkS"><rect width="240" height="150"/></clipPath></defs><g clip-path="url(#pkS)" fill="none" stroke-width="22"><polyline points="6,168 56,88 106,168" stroke="#1B4B8F"/><polyline points="134,168 184,88 234,168" stroke="#1B4B8F"/><polyline points="58,168 120,40 182,168" stroke="#D7262E"/></g></svg><div><b>PYRAMIDS</b><small>REFRIGERATION &amp; AC SPARE PARTS</small></div></div>
 
 <style>
-.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 60%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
 .tr{display:flex;align-items:center;gap:10px;min-height:48px}
 .mark{width:46px;height:46px;border-radius:14px;background:#1B4B8F;display:grid;place-items:center;flex:none;padding:8px}
 .mark svg{width:100%;height:auto;display:block}
@@ -138,7 +140,7 @@ main{padding:0 16px}
 </style>
 
 <style>
-.fbar{position:sticky;top:var(--th,124px);z-index:10;background:var(--bg);margin-inline:-16px;padding:8px 16px}
+.fbar{position:sticky;top:var(--th,124px);z-index:10;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);margin-inline:-16px;padding:8px 16px}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .chip{flex:none;height:38px;border-radius:19px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-weight:500;font-size:14px;display:inline-flex;align-items:center;gap:6px}
 .chip .ic{width:16px;height:16px}
