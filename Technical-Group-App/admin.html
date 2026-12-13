@@ -78,6 +78,7 @@ header h1 svg{width:34px;height:34px}
   <button data-tab="orders" aria-current="page">الطلبات <span class="n" id="newN"></span></button>
   <button data-tab="products">المنتجات</button>
   <button data-tab="services">الخدمات</button>
+  <button data-tab="promos">العروض</button>
 </nav>
 
 <style>
@@ -137,8 +138,13 @@ header h1 svg{width:34px;height:34px}
 .sv .card{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:14px}
 </style>
 <main class="wrap hide" id="pProducts">
-  <div class="ptop"><h2>المنتجات</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm ghost" id="seedBtn">استيراد المنتجات الأساسية</button><button class="btn sm acc" id="addP">+ منتج جديد</button></div></div>
+  <div class="ptop"><h2>المنتجات</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm ghost" id="demoImg">حط صور توضيحية للي ملهوش صورة</button><button class="btn sm ghost" id="seedBtn">استيراد المنتجات الأساسية</button><button class="btn sm acc" id="addP">+ منتج جديد</button></div></div>
   <div class="plist" id="plist"><div class="empty">جاري التحميل...</div></div>
+</main>
+<main class="wrap hide" id="pPromos">
+  <div class="ptop"><h2>عروض الصفحة الرئيسية</h2></div>
+  <p style="color:var(--mut);margin:0 0 12px">دي البانرات اللي بتتقلب في أول الأبلكيشن. غيّر الكلام أو الصورة ودوس حفظ، والتغيير هيظهر للعملاء على طول.</p>
+  <div class="sv" id="prlist"></div>
 </main>
 <main class="wrap hide" id="pServices">
   <div class="ptop"><h2>أسعار الخدمات</h2></div>
@@ -278,6 +284,7 @@ const editP=id=>{
    </div>
    <span class="fld"><span>صورة المنتج</span></span>
    <div class="imgp"><div class="th" id="eTh">${editImg?`<img src="${esc(editImg)}" alt="">`:ico(p.cat=='part'?'part':'ac')}</div><div style="display:flex;flex-direction:column;gap:6px"><label class="btn sm ghost">اختار صورة<input type="file" id="eFile" accept="image/*" hidden></label>${editImg?'<button type="button" class="btn sm red" id="eNoImg">شيل الصورة</button>':''}</div></div>
+   <label class="fld"><span>أو لينك صورة من النت</span><input class="in" id="eUrl" dir="ltr" placeholder="https://..." value="${esc(/^https?:/.test(p.img||'')?p.img:'')}"></label>
    <label class="chk"><input type="checkbox" id="eHid" ${p.hidden?'checked':''}>إخفاء المنتج من الأبلكيشن</label>
    <div class="err" id="eErr"></div>
    <button class="btn acc" style="width:100%">حفظ</button>
@@ -289,6 +296,7 @@ const saveP=async f=>{
   const ar=$('#eAr').value.trim(),price=+$('#ePrice').value;
   if(!ar||!price){$('#eErr').textContent='الاسم والسعر مطلوبين';return}
   const cat=$('#eCat').value,id=f.dataset.id;
+  const u=$('#eUrl').value.trim();if(/^https?:\/\//.test(u))editImg=u;
   const d={cat,ar,en:$('#eEn').value.trim()||ar,price,old:+$('#eOld').value||0,hidden:$('#eHid').checked,img:editImg||null};
   if(cat=='ac')Object.assign(d,{b:$('#eB').value.trim(),hp:+$('#eHp').value,w:+$('#eW').value||1,c:$('#eC').value,inv:$('#eInv').checked?1:0,heat:$('#eHeat').checked?1:0});
   const btn=f.querySelector('.btn.acc');btn.disabled=true;btn.textContent='جاري الحفظ...';
@@ -304,6 +312,32 @@ const seed=async()=>{
   catch(e){toast('محصلش استيراد: '+(e.code||e.message));b.disabled=false;b.textContent='استيراد المنتجات الأساسية'}
 };
 
+// ===== Promos =====
+const UNS=(id,w,h)=>`https://images.unsplash.com/photo-${id}?w=${w}&h=${h}&fit=crop&q=70&auto=format`;
+const PEX=(id,w,h)=>`https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${w}&h=${h}&fit=crop`;
+const PR0=[
+ {arT:'خصم لحد 15% على تكييفات الانفرتر',arS:'وفّر في الكهربا وفي السعر',arB:'تسوق دلوقتي',enT:'Up to 15% off inverter ACs',enS:'Save on power and on price',enB:'Shop now',img:UNS('1761330440311-16e160cad236',900,500),go:'shopinv'},
+ {arT:'تركيب احترافي مع كل تكييف',arS:'بفنيين الشركة وضمان على التركيب',arB:'اختار تكييفك',enT:'Pro installation with every AC',enS:'By our own technicians, with warranty',enB:'Pick your AC',img:UNS('1792799881226-e841c0f9c125',900,500),go:'go:shop'},
+ {arT:'صيانة وغسيل من 350 ج.م',arS:'احجز ميعادك في دقيقتين',arB:'احجز فني',enT:'Maintenance & cleaning from EGP 350',enS:'Book a slot in two minutes',enB:'Book a technician',img:PEX('16695385',900,500),go:'go:services'}];
+const GO=[['shopinv','تكييفات الانفرتر'],['shopdeal','العروض والخصومات'],['go:shop','كل التكييفات'],['go:parts','قطع الغيار'],['go:services','حجز فني']];
+const DEMO={p1:UNS('1759772238012-9d5ad59ae637',700,560),p2:PEX('38788452',700,560),p3:UNS('1761330440311-16e160cad236',700,560),p4:PEX('38788452',700,560),p5:UNS('1759772238012-9d5ad59ae637',700,560),p6:UNS('1761330440311-16e160cad236',700,560),p7:PEX('38788452',700,560),p8:UNS('1718203862467-c33159fdc504',700,560),r1:PEX('25525671',700,560),r2:UNS('1694827893591-af9b80361599',700,560)};
+const demoImgs=async()=>{const b=$('#demoImg');b.disabled=true;try{const batch=db.batch();let n=0;products.forEach(p=>{if(!p.img&&DEMO[p.id]){batch.update(db.collection('products').doc(p.id),{img:DEMO[p.id]});n++}});await batch.commit();toast(`اتحطت صور لـ ${num(n)} منتج`)}catch(e){toast('محصلش، جرّب تاني')}b.disabled=false};
+let promos=null;
+const renderPromos=()=>{const L=promos||PR0;$('#prlist').innerHTML=L.map((s,i)=>`<form class="card" data-pr="${i}" novalidate><b>بانر ${i+1}</b>
+ <div class="th" style="width:100%;height:110px;margin-top:8px"><img src="${esc(s.img)}" alt=""></div>
+ <label class="fld"><span>العنوان</span><input class="in" name="arT" value="${esc(s.arT)}"></label>
+ <label class="fld"><span>السطر الصغير</span><input class="in" name="arS" value="${esc(s.arS)}"></label>
+ <label class="fld"><span>كلام الزرار</span><input class="in" name="arB" value="${esc(s.arB)}"></label>
+ <label class="fld"><span>الزرار يودّي على</span><select class="in" name="go">${GO.map(([v,l])=>`<option value="${v}" ${s.go==v?'selected':''}>${l}</option>`).join('')}</select></label>
+ <label class="fld"><span>لينك الصورة</span><input class="in" name="img" dir="ltr" value="${esc(s.img)}"></label>
+ <label class="btn sm ghost" style="margin-top:8px">أو ارفع صورة<input type="file" accept="image/*" hidden data-prfile="${i}"></label>
+ <details style="margin-top:8px"><summary style="cursor:pointer;color:var(--mut);font-size:14px">النسخة الإنجليزي</summary>
+ <label class="fld"><span>Title</span><input class="in" name="enT" dir="ltr" value="${esc(s.enT)}"></label>
+ <label class="fld"><span>Subtitle</span><input class="in" name="enS" dir="ltr" value="${esc(s.enS)}"></label>
+ <label class="fld"><span>Button</span><input class="in" name="enB" dir="ltr" value="${esc(s.enB)}"></label></details>
+ <button class="btn sm acc" style="margin-top:10px;width:100%">حفظ البانر</button></form>`).join('')};
+const watchPromos=()=>{unsub.push(db.collection('settings').doc('promos').onSnapshot(d=>{promos=d.exists&&Array.isArray(d.data().slides)?d.data().slides:null;if(!$('#prlist').contains(document.activeElement))renderPromos()},e=>renderPromos()))};
+
 // ===== Services =====
 const renderServices=()=>{
   $('#svlist').innerHTML=SV0.map(s0=>{const s={...s0,...(services[s0.id]||{})};return `<form class="card" data-sv="${s.id}" novalidate>
@@ -317,7 +351,7 @@ const watchServices=()=>{unsub.push(db.collection('services').onSnapshot(s=>{ser
 // ===== Events =====
 document.addEventListener('click',e=>{
   const t=e.target.closest('button,[data-close]');if(!t)return;
-  if(t.dataset.tab){$$('#tabs button').forEach(b=>b.setAttribute('aria-current',b===t?'page':'false'));['orders','products','services'].forEach(k=>$('#p'+k[0].toUpperCase()+k.slice(1)).classList.toggle('hide',k!=t.dataset.tab));window.scrollTo(0,0)}
+  if(t.dataset.tab){$$('#tabs button').forEach(b=>b.setAttribute('aria-current',b===t?'page':'false'));['orders','products','services','promos'].forEach(k=>$('#p'+k[0].toUpperCase()+k.slice(1)).classList.toggle('hide',k!=t.dataset.tab));window.scrollTo(0,0)}
   else if(t.dataset.f){F[t.dataset.f]=t.dataset.v;renderFilters();renderOrders()}
   else if(t.dataset.st!==undefined&&t.dataset.id)setStatus(t.dataset.id,+t.dataset.st);
   else if(t.dataset.cancel){open(`<div class="shd"><h2>إلغاء الطلب؟</h2><button class="x" data-close>×</button></div><p style="color:var(--mut);margin-bottom:14px">العميل هيشوف إن الطلب اتلغى. تقدر ترجعه بعدين.</p><button class="btn red" style="width:100%" data-confirm-cancel="${esc(t.dataset.cancel)}">أيوه، إلغي الطلب</button>`)}
@@ -326,6 +360,7 @@ document.addEventListener('click',e=>{
   else if(t.id=='addP')editP(null);
   else if(t.dataset.edit)editP(t.dataset.edit);
   else if(t.id=='seedBtn')seed();
+  else if(t.id=='demoImg')demoImgs();
   else if(t.id=='eNoImg'){editImg=null;$('#eTh').innerHTML=ico($('#eCat').value=='part'?'part':'ac');t.remove()}
   else if(t.dataset.del){open(`<div class="shd"><h2>حذف المنتج؟</h2><button class="x" data-close>×</button></div><p style="color:var(--mut);margin-bottom:14px">المنتج هيتشال من الأبلكيشن ومش هيرجع. لو عايز توقفه مؤقتاً استخدم "إخفاء" بدل الحذف.</p><button class="btn red" style="width:100%" data-confirm-del="${esc(t.dataset.del)}">أيوه، احذف</button>`)}
   else if(t.dataset.confirmDel){db.collection('products').doc(t.dataset.confirmDel).delete().then(()=>{close();toast('اتحذف')}).catch(e=>toast('محصلش حذف'))}
@@ -334,6 +369,8 @@ document.addEventListener('click',e=>{
 $('#ov').addEventListener('click',e=>{if(e.target.id=='ov')close()});
 document.addEventListener('keydown',e=>{if(e.key=='Escape')close()});
 document.addEventListener('change',async e=>{
+  if(e.target.dataset.prfile!==undefined&&e.target.files[0]){const f=e.target.closest('form');try{const u=await resize(e.target.files[0]);f.img.value=u;f.querySelector('.th').innerHTML=`<img src="${u}" alt="">`}catch(err){toast('الصورة دي مش مدعومة')}}
+  if(e.target.id=='eUrl'){const u=e.target.value.trim();if(/^https?:\/\//.test(u)){editImg=u;$('#eTh').innerHTML=`<img src="${esc(u)}" alt="">`}}
   if(e.target.id=='eCat'){$('#acF').classList.toggle('hide',e.target.value=='part');if(!editImg)$('#eTh').innerHTML=ico(e.target.value=='part'?'part':'ac')}
   if(e.target.id=='eFile'&&e.target.files[0]){try{editImg=await resize(e.target.files[0]);$('#eTh').innerHTML=`<img src="${editImg}" alt="">`}catch(err){$('#eErr').textContent='الصورة دي مش مدعومة، جرّب JPG أو PNG'}}
 });
@@ -344,6 +381,11 @@ document.addEventListener('submit',async e=>{
     const b=$('#lBtn');b.disabled=true;$('#lErr').textContent='';
     try{await auth.signInWithEmailAndPassword($('#lEmail').value.trim(),$('#lPass').value)}catch(err){$('#lErr').textContent='الإيميل أو الباسورد غلط'}
     b.disabled=false;
+  }
+  else if(f.dataset.pr!==undefined){
+    const i=+f.dataset.pr,L=(promos||PR0).map(x=>({...x})),g=n=>f[n].value.trim();
+    L[i]={arT:g('arT'),arS:g('arS'),arB:g('arB'),enT:g('enT')||g('arT'),enS:g('enS')||g('arS'),enB:g('enB')||g('arB'),img:g('img')||L[i].img,go:f.go.value};
+    try{await db.collection('settings').doc('promos').set({slides:L});toast('اتحفظ البانر')}catch(err){toast('محصلش حفظ')}
   }
   else if(f.id=='pform')saveP(f);
   else if(f.dataset.sv){
@@ -364,7 +406,7 @@ document.addEventListener('submit',async e=>{
   auth.onAuthStateChanged(u=>{
     unsub.forEach(f=>f());unsub=[];firstSnap=true;seen=new Set();
     $('#login').classList.toggle('hide',!!u);$('#main').classList.toggle('hide',!u);
-    if(u){watchOrders();watchProducts();watchServices();renderServices()}
+    if(u){watchOrders();watchProducts();watchServices();renderServices();watchPromos();renderPromos()}
   });
 })();
 }
