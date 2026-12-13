@@ -278,7 +278,7 @@ cartEmpty:'السلة فاضية',cartEmptyS:'ضيف تكييف أو قطعة غ
 checkout:'إتمام الطلب',pay:'طريقة الدفع',cash:'كاش عند الاستلام',cashS:'ادفع لما الطلب يوصلك',card:'بطاقة بنكية',cardS:'فيزا أو ماستركارد',inst:'تقسيط',instS:'على 6 أو 12 شهر',
 placeOrder:'أكّد الطلب',orderedT:'طلبك وصلنا',orderNo:'رقم الطلب',noOrders:'لسه مفيش طلبات',noOrdersS:'طلباتك وحجوزاتك هتظهر هنا وتقدر تتابعها',
 booking:'حجز خدمة',order:'طلب شراء',sample:'أسعار وعروض تجريبية للعرض فقط',err:'كمّل البيانات المطلوبة',phoneErr:'رقم الموبايل لازم 11 رقم ويبدأ بـ 01',
-lang:'EN',protoPay:'نموذج تجريبي، مفيش دفع حقيقي',freeLeft:'فاضل {x} وياخد توصيل مجاني',freeOk:'طلبك واخد توصيل مجاني',continue:'كمّل تسوق',viewOrders:'تابع طلبك',
+lang:'EN',protoPay:'الدفع بيتم عند الاستلام أو بالتواصل مع الشركة',sending:'جاري الإرسال...',netErr:'مقدرناش نبعت الطلب، اتأكد من النت وجرّب تاني',cancelled:'الطلب اتلغى',freeLeft:'فاضل {x} وياخد توصيل مجاني',freeOk:'طلبك واخد توصيل مجاني',continue:'كمّل تسوق',viewOrders:'تابع طلبك',
 addr2:'عنوان التوصيل',pickArea:'اختار منطقتك',notif:'الإشعارات',notifE:'مفيش إشعارات جديدة',
 techT:'فنيين معتمدين لحد باب البيت',techS:'تركيب، صيانة، غسيل وشحن فريون',bookNow:'احجز دلوقتي',
 t1:'ضمان رسمي',t2:'دفع عند الاستلام',t3:'تركيب بفنيين الشركة',
@@ -296,7 +296,7 @@ cartEmpty:'Your cart is empty',cartEmptyS:'Add an AC or a spare part to start',s
 checkout:'Checkout',pay:'Payment method',cash:'Cash on delivery',cashS:'Pay when it arrives',card:'Bank card',cardS:'Visa or Mastercard',inst:'Installments',instS:'Over 6 or 12 months',
 placeOrder:'Place order',orderedT:'Order received',orderNo:'Order no.',noOrders:'No orders yet',noOrdersS:'Your orders and bookings will show here to track',
 booking:'Service booking',order:'Purchase',sample:'Sample prices and offers for demo only',err:'Please fill in the required fields',phoneErr:'Mobile number must be 11 digits starting with 01',
-lang:'ع',protoPay:'Prototype: no real payment is taken',freeLeft:'{x} more for free delivery',freeOk:'Your order ships free',continue:'Keep shopping',viewOrders:'Track order',
+lang:'ع',protoPay:'Payment is collected on delivery or by contacting us',sending:'Sending...',netErr:'Could not send. Check your connection and try again',cancelled:'Cancelled',freeLeft:'{x} more for free delivery',freeOk:'Your order ships free',continue:'Keep shopping',viewOrders:'Track order',
 addr2:'Delivery address',pickArea:'Choose your area',notif:'Notifications',notifE:'No new notifications',
 techT:'Certified technicians at your door',techS:'Installation, maintenance, cleaning and gas refill',bookNow:'Book now',
 t1:'Official warranty',t2:'Cash on delivery',t3:'Installed by our team',
@@ -336,6 +336,34 @@ const AREAS={ar:['القاهرة','الجيزة','الإسكندرية','الق�
 const SLOTS={ar:['9 – 12 الصبح','12 – 3 الضهر','3 – 6 العصر','6 – 9 بالليل'],en:['9 AM – 12 PM','12 – 3 PM','3 – 6 PM','6 – 9 PM']};
 const instPrice=hp=>hp<=1.5?1200:hp<=2.25?1500:hp<=3?1800:2500;
 const FREE=10000;
+
+// ===== Firebase =====
+const FB_CONFIG={apiKey:"AIzaSyARDpOPa4qkTvUmImCs0dglYKlmywYwy34",authDomain:"technical-group-a622b.firebaseapp.com",projectId:"technical-group-a622b",storageBucket:"technical-group-a622b.firebasestorage.app",messagingSenderId:"844431855738",appId:"1:844431855738:web:1748e9d3e31dd2435f2bc3"};
+const FBV='10.12.2';
+let db=null;
+const loadJs=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+const fbReady=(async()=>{try{await loadJs(`https://www.gstatic.com/firebasejs/${FBV}/firebase-app-compat.js`);await loadJs(`https://www.gstatic.com/firebasejs/${FBV}/firebase-firestore-compat.js`);firebase.initializeApp(FB_CONFIG);db=firebase.firestore();return db}catch(e){console.warn('firebase',e);return null}})();
+const norm=p=>({...p,price:+p.price||0,old:+p.old||0,r:+p.r||4.5,n:+p.n||0,c:p.c||'#0b4fd8',k:p.k||'remote',w:+p.w||1,hp:p.cat=='part'?0:(+p.hp||0)});
+const loadCatalog=async()=>{
+  const d=await fbReady;if(!d)return;
+  try{
+    const [ps,ss]=await Promise.all([d.collection('products').get(),d.collection('services').get()]);
+    if(!ps.empty){const all=ps.docs.map(x=>norm({id:x.id,...x.data()})).filter(p=>!p.hidden).sort((a,b)=>(a.order||0)-(b.order||0));P.length=0;R.length=0;all.forEach(p=>(p.cat=='part'?R:P).push(p))}
+    ss.docs.forEach(x=>{const v=SV.find(s=>s.id==x.id);if(v){const o=x.data();Object.assign(v,{price:+o.price||v.price,ar:o.ar||v.ar,en:o.en||v.en})}});
+    if(!$('#ov').classList.contains('on'))render();
+  }catch(e){console.warn('catalog',e)}
+};
+const submitOrder=async o=>{
+  const d=await fbReady;if(!d)throw new Error('offline');
+  const ref=await d.collection('orders').add({...o,status:0,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  return ref.id;
+};
+let refreshing=false;
+const refreshOrders=async()=>{
+  if(refreshing)return;const d=await fbReady;if(!d)return;refreshing=true;let ch=false;
+  await Promise.all(S.orders.filter(o=>o.id).map(async o=>{try{const x=await d.collection('orders').doc(o.id).get();if(x.exists){const st=x.data().status;if(st!==o.status){o.status=st;ch=true}}}catch(e){}}));
+  refreshing=false;if(ch){save();if(view=='orders')$('#app').innerHTML=V.orders()}
+};
 
 const I={
 home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
@@ -508,7 +536,7 @@ V.orders=()=>S.orders.length?`<div style="height:16px"></div>${S.orders.map(o=>{
   <div class="row"><div><span class="kind">${o.type=='b'?t('booking'):t('order')}</span><div class="no">${esc(o.no)}</div>
   <div class="sub">${o.type=='b'?esc((SV.find(s=>s.id==o.svc)||{})[S.lang]||'')+' · '+esc(o.when||''):num(o.n)+' '+t('results')}</div></div>
   <div class="price">${money(o.tot)}</div></div>
-  <div class="track">${st.map((s,i)=>`<div class="${i<2?'on':''}"><i></i>${s}</div>`).join('')}</div></div>`}).join('')}`
+  ${o.status==-1?`<div class="err" style="margin-top:10px">${t('cancelled')}</div>`:`<div class="track">${st.map((s,i)=>`<div class="${i<=(o.status||0)?'on':''}"><i></i>${s}</div>`).join('')}</div>`}</div>`}).join('')}`
  :`<div class="empty">${ic('orders')}<b style="color:var(--ink);font-size:18px">${t('noOrders')}</b>${t('noOrdersS')}<button class="btn" data-act="go" data-v="shop">${t('shop')}</button></div>`;
 
 const views=['home','shop','services','parts','orders','cart'];
@@ -522,6 +550,7 @@ const render=()=>{
   if(view=='shop')fillGrid();
   clearInterval(timer);
   if(view=='home')promoInit();
+  if(view=='orders')refreshOrders();
 };
 const promoInit=()=>{
   const el=$('#promos');if(!el)return;
@@ -646,21 +675,28 @@ document.addEventListener('submit',e=>{
   if(f.id=='sform'){F.q=$('#sq').value;F.chip='all';F.hp='all';if(view!='shop')go('shop');else fillGrid();$('#sq').blur()}
   else if(f.id=='bookForm'){
     if(!valid(['bName','bAddr'],'bPhone','bErr'))return;
-    const s=SV.find(x=>x.id==svc.id),no=genNo('BK'),d=dayList()[svc.day];
-    S.orders.unshift({type:'b',no,svc:svc.id,when:dstr(d)+' · '+SLOTS[S.lang][svc.slot],tot:s.price*svc.units});save();
-    doneSheet(t('bookedT'),t('bookNo'),no);
+    const s=SV.find(x=>x.id==svc.id),no=genNo('BK'),d=dayList()[svc.day],tot=s.price*svc.units,when=dstr(d)+' · '+SLOTS[S.lang][svc.slot];
+    const btn=f.querySelector('button.btn');btn.disabled=true;btn.textContent=t('sending');
+    const dd=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    submitOrder({no,type:'b',name:$('#bName').value.trim(),phone:$('#bPhone').value.replace(/\s/g,''),area:AREAS.ar[+$('#bArea').value],addr:$('#bAddr').value.trim(),notes:$('#bNotes').value.trim(),svc:s.id,svcName:s.ar,units:svc.units,date:dd,slot:SLOTS.ar[svc.slot],tot,lang:S.lang})
+     .then(id=>{S.orders.unshift({id,status:0,type:'b',no,svc:svc.id,when,tot});save();doneSheet(t('bookedT'),t('bookNo'),no)})
+     .catch(()=>{$('#bErr').textContent=t('netErr');btn.disabled=false;btn.textContent=t('confirmBook')});
   }
   else if(f.id=='coForm'){
     if(!valid(['cName','cAddr'],'cPhone','cErr'))return;
     const x=cartTotals(),no=genNo('TG');
-    S.orders.unshift({type:'o',no,n:x.n,tot:x.tot});S.cart=[];save();render();
-    doneSheet(t('orderedT'),t('orderNo'),no);
+    const btn=f.querySelector('button.btn');const lbl=btn.textContent;btn.disabled=true;btn.textContent=t('sending');
+    const items=S.cart.map(c=>{const p=find(c.id);return p?{id:p.id,name:p.ar,price:p.price,q:c.q,inst:!!(c.inst&&p.hp),instPrice:c.inst&&p.hp?instPrice(p.hp):0}:null}).filter(Boolean);
+    submitOrder({no,type:'o',name:$('#cName').value.trim(),phone:$('#cPhone').value.replace(/\s/g,''),area:AREAS.ar[+$('#cArea').value],addr:$('#cAddr').value.trim(),pay,items,sub:x.sub,inst:x.inst,del:x.del,tot:x.tot,lang:S.lang})
+     .then(id=>{S.orders.unshift({id,status:0,type:'o',no,n:x.n,tot:x.tot});S.cart=[];save();render();doneSheet(t('orderedT'),t('orderNo'),no)})
+     .catch(()=>{$('#cErr').textContent=t('netErr');btn.disabled=false;btn.textContent=lbl});
   }
 });
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!=view&&views.includes(h)){view=h;close();render();window.scrollTo(0,0)}});
 window.addEventListener('resize',()=>{const tp=$('#top');if(tp)document.documentElement.style.setProperty('--th',tp.offsetHeight-2+'px')});
 view=views.includes(location.hash.slice(1))?location.hash.slice(1):'home';
 render();
+loadCatalog();
 setTimeout(()=>$('#splash').classList.add('gone'),900);
 }
 </script>
