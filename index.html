@@ -81,6 +81,11 @@ main{padding:0 16px}
 .promo .pic{background-size:cover;background-position:center}
 .dots{display:flex;justify-content:center;gap:5px;margin-top:10px}
 .dots i{width:6px;height:6px;border-radius:3px;background:var(--line);transition:width .25s}.dots i.on{width:20px;background:var(--ink)}
+.acc{padding-top:4px}.acch{text-align:center;margin:10px 0 18px;display:flex;flex-direction:column;align-items:center}.acch .mark{width:64px;height:64px;border-radius:20px;padding:12px}.acch h2{font-size:22px;margin-top:12px}.acch p{color:var(--mut);font-size:14px;margin-top:4px;max-width:300px}
+.btn.gbtn{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.ordiv{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:14px 0}.ordiv:before,.ordiv:after{content:"";flex:1;height:1px;background:var(--line)}
+.prof{display:flex;align-items:center;gap:12px}.prof .av{width:52px;height:52px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:700;flex:none}.prof b{font-size:17px}.prof small{display:block;color:var(--mut);font-size:13px}
+.orow{width:100%;margin-top:12px;display:flex;align-items:center;gap:10px;text-align:start;font:inherit;color:inherit}.orow .ic{color:var(--pri)}.orow b{flex:1}.orow span{color:var(--mut);font-size:13px}.orow .ic:last-child{color:var(--mut);width:18px}[dir=rtl] .orow .ic:last-child{transform:scaleX(-1)}
 .bento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:96px;gap:10px;margin-top:6px}
 .bt{border:0;border-radius:22px;padding:14px;text-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:2px;position:relative;overflow:hidden;font:inherit;color:inherit;box-shadow:var(--sh)}
 .bt b{font-size:15px;font-weight:700;line-height:1.3}.bt small{font-size:12px;opacity:.75;line-height:1.35}
@@ -348,7 +353,7 @@ const loadCatalog=async()=>{
 };
 const submitOrder=async o=>{
   const d=await fbReady;if(!d)throw new Error('offline');
-  const ref=await d.collection('orders').add({...o,status:0,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  const ref=await d.collection('orders').add({...o,...(auth&&auth.currentUser?{uid:auth.currentUser.uid}:{}),status:0,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
   return ref.id;
 };
 let refreshing=false;
@@ -440,7 +445,7 @@ const top=()=>{
   const lang=`<button class="ib th" data-act="theme" aria-label="${S.lang=='ar'?'الوضع الليلي':'Dark mode'}"><svg class="ic moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><svg class="ic sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><button class="ib lg" data-act="lang" aria-label="Language">${t('lang')}</button>`;
   const sbox=`<form class="sbox" id="sform" role="search"><label>${ic('search')}<input id="sq" type="search" placeholder="${t('search')}" value="${view=='shop'?esc(F.q):''}" aria-label="${t('search')}"></label><button class="go">${S.lang=='ar'?'بحث':'Search'}</button></form>`;
   if(view=='home')return `<div class="tr">${LOGO}<button class="loc" data-act="areas"><small>${t('deliver')}</small><b>${ic('pin')}${AREAS[S.lang][S.area]}${ic('chev')}</b></button>${lang}<button class="ib" data-act="notif" aria-label="${t('notif')}">${ic('bell')}</button>${cartBtn}</div>${sbox}`;
-  const title={shop:t('shop'),services:t('svcT'),parts:t('parts'),orders:t('orders'),cart:t('cart')}[view];
+  const title={shop:t('shop'),services:t('svcT'),parts:t('parts'),orders:t('orders'),cart:t('cart'),account:t('acct')}[view];
   return `<div class="tr"><button class="ib" data-act="go" data-v="home" aria-label="${t('home')}">${ic('back','flip')}</button><h1 class="ttl">${title}</h1>${lang}${view!='cart'?cartBtn:''}</div>${view=='shop'?sbox:''}`;
 };
 
@@ -537,7 +542,7 @@ const render=()=>{
   document.documentElement.lang=S.lang;document.documentElement.dir=S.lang=='ar'?'rtl':'ltr';
   $('#top').innerHTML=top();
   $('#app').innerHTML=V[view]();
-  const tabs=[['home','home'],['shop','ac'],['services','wrench'],['parts','parts'],['orders','orders']];
+  const tabs=[['home','home'],['shop','ac'],['services','wrench'],['orders','orders'],['account','user']];
   $('#tabs').innerHTML=tabs.map(([v,i])=>`<button data-act="go" data-v="${v}" ${view==v?'aria-current="page"':''}>${ic(i)}${t(v)}</button>`).join('');
   document.documentElement.style.setProperty('--th',$('#top').offsetHeight-2+'px');
   if(view=='shop')fillGrid();
@@ -703,6 +708,58 @@ document.addEventListener('submit',e=>{
 });
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!=view&&views.includes(h)){view=h;close();render();window.scrollTo(0,0)}});
 window.addEventListener('resize',()=>{const tp=$('#top');if(tp)document.documentElement.style.setProperty('--th',tp.offsetHeight-2+'px')});
+// ===== Customer accounts =====
+let auth=null,USER=null,PROF={},AM='in';
+Object.assign(T.ar,{account:'حسابي',acct:'حسابي',signin:'تسجيل الدخول',signup:'عمل حساب جديد',aEmail:'الإيميل',aPass:'الباسورد',aGoogle:'الدخول بحساب جوجل',aOr:'أو',aForgot:'نسيت الباسورد؟',aOut:'تسجيل الخروج',aSave:'حفظ البيانات',aSaved:'اتحفظت',aSub:'سجّل دخول عشان طلباتك وعنوانك يتحفظوا ويظهروا على أي موبايل',aReset:'بعتنالك إيميل تغيّر منه الباسورد',aHi:'أهلاً',aWelcome:'أهلاً بيك',aDeliv:'بيانات التوصيل',aNo:'معندكش حساب؟',aHave:'عندك حساب؟',aEmailFirst:'اكتب الإيميل الأول',aOrders:'طلب'});
+Object.assign(T.en,{account:'Account',acct:'My account',signin:'Sign in',signup:'Create account',aEmail:'Email',aPass:'Password',aGoogle:'Continue with Google',aOr:'or',aForgot:'Forgot password?',aOut:'Sign out',aSave:'Save details',aSaved:'Saved',aSub:'Sign in so your orders and address are saved on any phone',aReset:'We sent you an email to reset your password',aHi:'Hi',aWelcome:'Welcome',aDeliv:'Delivery details',aNo:'No account?',aHave:'Have an account?',aEmailFirst:'Enter your email first',aOrders:'orders'});
+I.user='<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>';
+views.push('account');
+const GICON='<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.2-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.2-.1-2.4-.4-3.5z"/></svg>';
+const authErr=e=>{const c=(e&&e.code)||'',ar=S.lang=='ar';const m={'auth/invalid-credential':ar?'الإيميل أو الباسورد غلط':'Wrong email or password','auth/invalid-login-credentials':ar?'الإيميل أو الباسورد غلط':'Wrong email or password','auth/wrong-password':ar?'الباسورد غلط':'Wrong password','auth/user-not-found':ar?'مفيش حساب بالإيميل ده':'No account with this email','auth/email-already-in-use':ar?'الإيميل ده عليه حساب بالفعل، اعمل تسجيل دخول':'This email already has an account','auth/weak-password':ar?'الباسورد لازم 6 حروف على الأقل':'Password must be at least 6 characters','auth/invalid-email':ar?'الإيميل مش مكتوب صح':'Invalid email','auth/missing-password':ar?'اكتب الباسورد':'Enter a password','auth/popup-closed-by-user':'','auth/cancelled-popup-request':'','auth/network-request-failed':t('netErr'),'auth/too-many-requests':ar?'محاولات كتير، جرّب كمان شوية':'Too many attempts, try again later','auth/unauthorized-domain':ar?'الدخول بجوجل لسه مش متفعّل':'Google sign-in is not enabled yet','auth/operation-not-allowed':ar?'الطريقة دي لسه مش متفعّلة':'This sign-in method is not enabled yet'};return c in m?m[c]:(ar?'حصلت مشكلة، جرّب تاني':'Something went wrong, try again')};
+const syncOrders=async()=>{if(!USER||!db)return;try{const q=await db.collection('orders').where('uid','==',USER.uid).get();let ch=false;q.docs.forEach(x=>{const o=x.data();const ex=S.orders.find(y=>y.id==x.id);if(ex){if(ex.status!==o.status){ex.status=o.status;ch=true}}else{S.orders.push({id:x.id,status:o.status,type:o.type,no:o.no,svc:o.svc,when:o.type=='b'?(o.date||'')+' · '+(o.slot||''):'',n:(o.items||[]).reduce((a,i)=>a+(+i.q||0),0),tot:o.tot});ch=true}});if(ch)save()}catch(e){console.warn('orders',e)}};
+const authReady=(async()=>{const d=await fbReady;if(!d)return null;try{await loadJs(`https://www.gstatic.com/firebasejs/${FBV}/firebase-auth-compat.js`);auth=firebase.auth();try{await auth.getRedirectResult()}catch(e){}
+  auth.onAuthStateChanged(async u=>{USER=u;PROF={};if(u){try{const x=await d.collection('users').doc(u.uid).get();if(x.exists)PROF=x.data()}catch(e){}if(!PROF.name&&u.displayName)PROF.name=u.displayName;await syncOrders()}
+    if(['account','orders'].includes(view)&&!$('#ov').classList.contains('on'))render()});
+  return auth}catch(e){console.warn('auth',e);return null}})();
+const prefill=()=>{if(!USER)return;const v={Name:PROF.name||USER.displayName||'',Phone:PROF.phone||'',Addr:PROF.addr||''};['b','c'].forEach(p=>{Object.entries(v).forEach(([k,val])=>{const el=document.getElementById(p+k);if(el&&!el.dataset.pf){el.dataset.pf=1;if(!el.value&&val)el.value=val}});const a=document.getElementById(p+'Area');if(a&&!a.dataset.pf){a.dataset.pf=1;if(PROF.area!=null&&PROF.area!=='')a.value=PROF.area}})};
+new MutationObserver(prefill).observe(document.body,{childList:true,subtree:true});
+V.account=()=>{const ar=S.lang=='ar';
+  if(!USER)return `<div class="acc"><div class="acch">${LOGO}<h2>${AM=='in'?t('signin'):t('signup')}</h2><p>${t('aSub')}</p></div>
+  <button class="btn gbtn full" data-act="gsign">${GICON}${t('aGoogle')}</button>
+  <div class="ordiv">${t('aOr')}</div>
+  <form id="authForm" class="card" novalidate>
+   ${AM=='up'?`<label class="fld"><span>${t('name')}</span><input class="in" id="aName" autocomplete="name"></label>`:''}
+   <label class="fld"><span>${t('aEmail')}</span><input class="in" id="aEmail" type="email" autocomplete="email" dir="ltr"></label>
+   <label class="fld"><span>${t('aPass')}</span><input class="in" id="aPass" type="password" autocomplete="${AM=='in'?'current-password':'new-password'}" dir="ltr"></label>
+   <div class="err" id="aErr"></div>
+   <button class="btn full">${AM=='in'?t('signin'):t('signup')}</button>
+   ${AM=='in'?`<div style="text-align:center"><button type="button" class="more" data-act="aforgot">${t('aForgot')}</button></div>`:''}
+  </form>
+  <p class="note" style="font-size:14px">${AM=='in'?t('aNo'):t('aHave')} <button class="more" data-act="amode">${AM=='in'?t('signup'):t('signin')}</button></p></div>`;
+  const nm=PROF.name||USER.displayName||'',ini=(nm||USER.email||'?').trim().charAt(0).toUpperCase();
+  return `<div class="acc"><div class="card prof"><span class="av">${esc(ini)}</span><div><b>${t('aHi')}${nm?' '+esc(nm):''}</b><small dir="ltr">${esc(USER.email||USER.phoneNumber||'')}</small></div></div>
+  <button class="card orow" data-act="go" data-v="orders">${ic('orders')}<b>${t('orders')}</b><span>${num(S.orders.length)} ${t('aOrders')}</span>${ic('chev')}</button>
+  <form id="profForm" class="card" novalidate style="margin-top:12px"><span class="lab">${t('aDeliv')}</span>
+   <label class="fld"><span>${t('name')}</span><input class="in" id="pName" autocomplete="name" value="${esc(nm)}"></label>
+   <label class="fld"><span>${t('phone')}</span><input class="in" id="pPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="01xxxxxxxxx" value="${esc(PROF.phone||'')}"></label>
+   <label class="fld"><span>${t('area')}</span><select class="in" id="pArea">${AREAS[S.lang].map((a,i)=>`<option value="${i}" ${i==(PROF.area??S.area)?'selected':''}>${a}</option>`).join('')}</select></label>
+   <label class="fld"><span>${t('addr')}</span><input class="in" id="pAddr" autocomplete="street-address" value="${esc(PROF.addr||'')}"></label>
+   <div class="err" id="pErr"></div><button class="btn full">${t('aSave')}</button></form>
+  <button class="btn ghost full" data-act="logout" style="margin-top:14px">${t('aOut')}</button></div>`;
+};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a=='amode'){AM=AM=='in'?'up':'in';render()}
+  else if(a=='gsign'){const au=await authReady;if(!au){toast(t('netErr'),'x');return}const pv=new firebase.auth.GoogleAuthProvider();try{await au.signInWithPopup(pv);toast(t('aWelcome'))}catch(er){if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment'].includes(er.code))au.signInWithRedirect(pv);else{const m=authErr(er);if(m)toast(m,'x')}}}
+  else if(a=='aforgot'){const em=($('#aEmail')||{}).value||'';if(!em.trim()){$('#aErr').textContent=t('aEmailFirst');return}const au=await authReady;try{await au.sendPasswordResetEmail(em.trim());$('#aErr').textContent='';toast(t('aReset'))}catch(er){$('#aErr').textContent=authErr(er)}}
+  else if(a=='logout'){const au=await authReady;if(au)await au.signOut()}
+});
+document.addEventListener('submit',async e=>{const f=e.target;
+  if(f.id=='authForm'){e.preventDefault();const au=await authReady;if(!au){$('#aErr').textContent=t('netErr');return}const em=$('#aEmail').value.trim(),pw=$('#aPass').value,btn=f.querySelector('button.btn');btn.disabled=true;$('#aErr').textContent='';
+    try{if(AM=='up'){const nm=(($('#aName')||{}).value||'').trim();const c=await au.createUserWithEmailAndPassword(em,pw);if(nm){PROF.name=nm;try{await c.user.updateProfile({displayName:nm})}catch(_){}try{await db.collection('users').doc(c.user.uid).set({name:nm,email:em},{merge:true})}catch(_){}}}else await au.signInWithEmailAndPassword(em,pw);toast(t('aWelcome'))}catch(er){$('#aErr').textContent=authErr(er);btn.disabled=false}}
+  else if(f.id=='profForm'){e.preventDefault();if(!USER)return;const ph=$('#pPhone').value.replace(/\s/g,'');if(ph&&!/^01[0-9]{9}$/.test(ph)){$('#pErr').textContent=t('phoneErr');return}
+    PROF={...PROF,name:$('#pName').value.trim(),phone:ph,area:+$('#pArea').value,addr:$('#pAddr').value.trim(),email:USER.email||''};$('#pErr').textContent='';
+    try{await db.collection('users').doc(USER.uid).set(PROF,{merge:true});toast(t('aSaved'))}catch(er){$('#pErr').textContent=t('netErr')}}
+});
 view=views.includes(location.hash.slice(1))?location.hash.slice(1):'home';
 render();
 loadCatalog();
