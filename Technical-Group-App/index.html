@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#06276e">
+<meta name="theme-color" content="#0f2c5e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Technical Group">
+<meta name="apple-mobile-web-app-title" content="بيراميدز">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
-<title>Technical Group</title>
-<meta name="claude:search" content="An interactive marketplace app prototype for an air-conditioning company called Technical Group, styled like a polished mobile shopping app. Customers browse offers and filter split AC units, save favourites, buy spare parts, add installation, check out, book maintenance visits on a date strip, and track orders. Arabic and English with a language switch, deep blue with orange accents.">
+<title>بيراميدز | قطع غيار تبريد وتكييف</title>
+<meta name="claude:search" content="An interactive marketplace app prototype for Pyramids (بيراميدز), a refrigeration and air-conditioning spare parts company, styled like a polished mobile shopping app. Customers browse offers and filter split AC units, save favourites, buy spare parts, add installation, check out, book maintenance visits on a date strip, and track orders. Arabic and English with a language switch, in the brand blue and red.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* ===== الألوان / COLORS: --pri الأزرق الأساسي, --deep لون الهيدر, --acc البرتقالي ===== */
-:root{color-scheme:light dark;--bg:light-dark(#f4f6fa,#070d1c);--card:light-dark(#fff,#0f1830);--soft:light-dark(#edf2fd,#16224a);--ink:light-dark(#0b1430,#e9eefa);--mut:light-dark(#6b7690,#8f9bb5);--line:light-dark(#e6eaf2,#1e2a45);--pri:#0b4fd8;--deep:#06276e;--acc:#ff6a1a;--ok:#12a35f;--sh:0 6px 22px light-dark(#0a1e5014,#00000066);--nav:72px}
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fa,#070d1c);--card:light-dark(#fff,#0f1830);--soft:light-dark(#edf2fd,#16224a);--ink:light-dark(#0b1430,#e9eefa);--mut:light-dark(#6b7690,#8f9bb5);--line:light-dark(#e6eaf2,#1e2a45);--pri:#174583;--deep:#0f2c5e;--acc:#ce2027;--ok:#12a35f;--sh:0 6px 22px light-dark(#0a1e5014,#00000066);--nav:72px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--deep)}
@@ -35,20 +35,20 @@ h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.2}
 <body>
 
 <style>
-#splash{position:fixed;inset:0;z-index:100;background:var(--deep);display:grid;place-items:center;transition:opacity .45s,visibility .45s}
+#splash{position:fixed;inset:0;z-index:100;background:#fff;display:grid;place-items:center;transition:opacity .45s,visibility .45s}
 #splash.gone{opacity:0;visibility:hidden}
-#splash div{display:flex;flex-direction:column;align-items:center;gap:14px;color:#fff;font-weight:800;font-size:24px;animation:pop .7s ease-out}
-#splash svg{width:84px;height:84px}
+#splash div{display:flex;flex-direction:column;align-items:center;gap:14px;animation:pop .7s ease-out}
+#splash img{width:min(260px,62vw);height:auto}
 @keyframes pop{from{transform:scale(.8);opacity:0}}
 .app{max-width:520px;margin:0 auto;min-height:100vh;background:var(--bg);padding-bottom:calc(var(--nav) + 24px + env(safe-area-inset-bottom));position:relative}
 @media(min-width:560px){.app{box-shadow:0 0 0 1px #ffffff14,0 30px 80px #0006}}
 </style>
-<div id="splash"><div><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#0b4fd8"/><g stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M20 8v24M9.6 14l20.8 12M9.6 26l20.8-12"/><path d="M16.5 9.5 20 12l3.5-2.5M16.5 30.5 20 28l3.5 2.5"/></g><circle cx="20" cy="20" r="3.2" fill="#ff6a1a"/></svg>Technical Group</div></div>
+<div id="splash"><div><img src="logo.png" alt="بيراميدز - قطع غيار تبريد وتكييف"></div></div>
 
 <style>
 .top{position:sticky;top:0;z-index:20;background:var(--deep);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 14px;border-radius:0 0 22px 22px}
 .tr{display:flex;align-items:center;gap:10px;min-height:48px}
-.mark{width:40px;height:40px;flex:none}
+.mark{height:44px;flex:none;background:#fff;border-radius:12px;padding:5px 8px;display:flex;align-items:center}.mark img{height:100%;width:auto;display:block}
 .loc{background:none;border:0;color:#fff;text-align:start;padding:0;margin-inline-end:auto;display:flex;flex-direction:column;min-height:44px;justify-content:center}
 .loc small{font-size:13px;color:#a9bbe6}
 .loc b{display:flex;align-items:center;gap:4px;font-size:16px}
@@ -96,7 +96,7 @@ main{padding:0 16px}
 .rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-inline:-16px;padding:2px 16px 10px}
 .rail::-webkit-scrollbar{display:none}
 .rail>*{flex:0 0 172px;scroll-snap-align:start}
-.tech{background:linear-gradient(135deg,#06276e,#0b4fd8);color:#fff;border-radius:22px;padding:18px;display:flex;gap:14px;align-items:center}
+.tech{background:linear-gradient(135deg,#0f2c5e,#174583);color:#fff;border-radius:22px;padding:18px;display:flex;gap:14px;align-items:center}
 .tech h3{font-size:18px;font-weight:800}
 .tech p{font-size:14px;opacity:.85;margin:4px 0 12px}
 .tech svg.big{width:96px;height:96px;flex:none}
@@ -215,7 +215,7 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;justify-
 nav.tabs .in{pointer-events:auto;width:100%;max-width:520px;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:calc(var(--nav) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -6px 24px #0a1e5012}
 nav.tabs button{background:none;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:700;color:var(--mut)}
 nav.tabs button[aria-current=page]{color:var(--pri)}
-nav.tabs .mid span{width:58px;height:58px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;margin-top:-30px;box-shadow:0 8px 20px #ff6a1a66;border:4px solid var(--card)}
+nav.tabs .mid span{width:58px;height:58px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;margin-top:-30px;box-shadow:0 8px 20px #ce202766;border:4px solid var(--card)}
 nav.tabs .mid .ic{width:26px;height:26px}
 </style>
 <nav class="tabs" aria-label="Main"><div class="in" id="tabs"></div></nav>
@@ -343,7 +343,7 @@ const FBV='10.12.2';
 let db=null;
 const loadJs=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
 const fbReady=(async()=>{try{await loadJs(`https://www.gstatic.com/firebasejs/${FBV}/firebase-app-compat.js`);await loadJs(`https://www.gstatic.com/firebasejs/${FBV}/firebase-firestore-compat.js`);firebase.initializeApp(FB_CONFIG);db=firebase.firestore();return db}catch(e){console.warn('firebase',e);return null}})();
-const norm=p=>({...p,price:+p.price||0,old:+p.old||0,r:+p.r||4.5,n:+p.n||0,c:p.c||'#0b4fd8',k:p.k||'remote',w:+p.w||1,hp:p.cat=='part'?0:(+p.hp||0)});
+const norm=p=>({...p,price:+p.price||0,old:+p.old||0,r:+p.r||4.5,n:+p.n||0,c:p.c||'#174583',k:p.k||'remote',w:+p.w||1,hp:p.cat=='part'?0:(+p.hp||0)});
 const loadCatalog=async()=>{
   const d=await fbReady;if(!d)return;
   try{
@@ -395,7 +395,7 @@ trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
 fire:'<path d="M12 22a7 7 0 0 0 7-7c0-4-3-6-4-9-1 3-3 4-3 4s0-3-2-6c-1 4-5 6-5 11a7 7 0 0 0 7 7z"/>'
 };
 const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
-const LOGO='<svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#0b4fd8"/><g stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M20 8v24M9.6 14l20.8 12M9.6 26l20.8-12"/><path d="M16.5 9.5 20 12l3.5-2.5M16.5 30.5 20 28l3.5 2.5"/></g><circle cx="20" cy="20" r="3.2" fill="#ff6a1a"/></svg>';
+const LOGO='<span class="mark"><img src="mark.png" alt="بيراميدز"></span>';
 
 let gid=0;
 const acSvg=(c,deg='24°')=>{const g='g'+(gid++);return `<svg viewBox="0 0 220 150" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e4eaf4"/></linearGradient></defs>
@@ -407,11 +407,11 @@ const acSvg=(c,deg='24°')=>{const g='g'+(gid++);return `<svg viewBox="0 0 220 1
 <rect x="28" y="38" width="34" height="5" rx="2.5" fill="${c}"/><circle cx="31" cy="56" r="3" fill="#20c26b"/>
 <g stroke="#8db8ff" stroke-width="3.5" stroke-linecap="round" fill="none" opacity=".9"><path d="M56 104q8 9 0 18q-8 9 0 18"/><path d="M110 104q8 9 0 18q-8 9 0 18"/><path d="M164 104q8 9 0 18q-8 9 0 18"/></g></svg>`};
 const PI={
-remote:'<rect x="80" y="14" width="56" height="118" rx="18" fill="#fff" stroke="#cfd8e6" stroke-width="2"/><rect x="90" y="28" width="36" height="20" rx="5" fill="#0b1430"/><text x="108" y="43" text-anchor="middle" font-size="11" font-weight="800" fill="#7fe3ff" font-family="sans-serif">22°</text><g fill="#c3cddd"><circle cx="97" cy="66" r="6"/><circle cx="119" cy="66" r="6"/><circle cx="97" cy="86" r="6"/><circle cx="119" cy="86" r="6"/></g><circle cx="108" cy="110" r="8" fill="#ff6a1a"/>',
+remote:'<rect x="80" y="14" width="56" height="118" rx="18" fill="#fff" stroke="#cfd8e6" stroke-width="2"/><rect x="90" y="28" width="36" height="20" rx="5" fill="#0b1430"/><text x="108" y="43" text-anchor="middle" font-size="11" font-weight="800" fill="#7fe3ff" font-family="sans-serif">22°</text><g fill="#c3cddd"><circle cx="97" cy="66" r="6"/><circle cx="119" cy="66" r="6"/><circle cx="97" cy="86" r="6"/><circle cx="119" cy="86" r="6"/></g><circle cx="108" cy="110" r="8" fill="#ce2027"/>',
 pipe:'<g fill="none" stroke-linecap="round"><path d="M34 110c0-56 44-66 76-44s76 10 76-44" stroke="#c77a3a" stroke-width="14"/><path d="M34 110c0-56 44-66 76-44s76 10 76-44" stroke="#eeb07a" stroke-width="4"/></g><rect x="24" y="106" width="20" height="18" rx="4" fill="#9aa8c0"/>',
 gas:'<rect x="76" y="36" width="68" height="96" rx="26" fill="#e8436b"/><rect x="96" y="18" width="28" height="20" rx="5" fill="#9aa8c0"/><rect x="86" y="66" width="48" height="28" rx="7" fill="#fff"/><text x="110" y="85" text-anchor="middle" font-size="12" font-weight="800" fill="#0b1430" font-family="sans-serif">R410A</text>',
-bracket:'<g fill="none" stroke="#7d8aa3" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"><path d="M50 24v100M50 34h100l-100 76"/><path d="M140 24v100M140 34h46"/></g><g fill="#0b4fd8"><circle cx="50" cy="46" r="4"/><circle cx="50" cy="104" r="4"/></g>',
-volt:'<rect x="60" y="20" width="100" height="104" rx="16" fill="#fff" stroke="#cfd8e6" stroke-width="2"/><rect x="74" y="34" width="72" height="30" rx="6" fill="#0b1430"/><text x="110" y="55" text-anchor="middle" font-size="16" font-weight="800" fill="#4ef08a" font-family="monospace">220V</text><path d="M110 72l-12 22h14l-7 20 20-27h-13l7-15z" fill="#ff6a1a"/>',
+bracket:'<g fill="none" stroke="#7d8aa3" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"><path d="M50 24v100M50 34h100l-100 76"/><path d="M140 24v100M140 34h46"/></g><g fill="#174583"><circle cx="50" cy="46" r="4"/><circle cx="50" cy="104" r="4"/></g>',
+volt:'<rect x="60" y="20" width="100" height="104" rx="16" fill="#fff" stroke="#cfd8e6" stroke-width="2"/><rect x="74" y="34" width="72" height="30" rx="6" fill="#0b1430"/><text x="110" y="55" text-anchor="middle" font-size="16" font-weight="800" fill="#4ef08a" font-family="monospace">220V</text><path d="M110 72l-12 22h14l-7 20 20-27h-13l7-15z" fill="#ce2027"/>',
 filter:'<rect x="44" y="24" width="132" height="94" rx="12" fill="#fff" stroke="#cfd8e6" stroke-width="2"/><g stroke="#9cc0ff" stroke-width="3"><path d="M58 38h104M58 52h104M58 66h104M58 80h104M58 94h104M58 108h104"/></g>'
 };
 const pic=p=>p.img?`<img src="${esc(p.img)}" alt="" loading="lazy">`:p.b?acSvg(p.c):`<svg viewBox="0 0 220 150" aria-hidden="true">${PI[p.k]}</svg>`;
@@ -452,15 +452,15 @@ const top=()=>{
 
 const V={};
 V.home=()=>{
-  const pc=['#06276e','#ff6a1a','#0b4fd8'],pa=['shopinv','go:shop','go:services'],deg=['16°','20°','24°'];
+  const pc=['#0f2c5e','#ce2027','#174583'],pa=['shopinv','go:shop','go:services'],deg=['16°','20°','24°'];
   const cats=[['ac','go:shop',''],['bolt','shopinv',''],['box','svcgo:install','o'],['wrench','svcgo:maint','o'],['drop','svcgo:clean','o'],['gas','svcgo:gas','o'],['parts','go:parts',''],['tag','shopdeal','']];
   const brands=[...new Set(P.map(p=>p.b))];
   return `
-<div class="promos" id="promos">${T[S.lang].pr.map((x,i)=>`<div class="promo" style="background:${pc[i]}"><div><h3>${x[0]}</h3><p>${x[1]}</p><button data-act="${pa[i].split(':')[0]}" data-v="${pa[i].split(':')[1]||''}">${x[2]}</button></div><div>${acSvg(i==1?'#06276e':'#ff6a1a',deg[i])}</div></div>`).join('')}</div>
+<div class="promos" id="promos">${T[S.lang].pr.map((x,i)=>`<div class="promo" style="background:${pc[i]}"><div><h3>${x[0]}</h3><p>${x[1]}</p><button data-act="${pa[i].split(':')[0]}" data-v="${pa[i].split(':')[1]||''}">${x[2]}</button></div><div>${acSvg(i==1?'#0f2c5e':'#ce2027',deg[i])}</div></div>`).join('')}</div>
 <div class="dots" id="pdots">${[0,1,2].map(i=>`<i class="${i?'':'on'}"></i>`).join('')}</div>
 <section class="sec"><div class="cats">${cats.map(([i,a,o],k)=>`<button class="cat" data-act="${a.split(':')[0]}" data-v="${a.split(':')[1]||''}"><span class="${o}">${ic(i)}</span>${T[S.lang].c[k]}</button>`).join('')}</div></section>
 <section class="sec"><div class="sh"><h2>${t('best')}</h2><button class="more" data-act="go" data-v="shop">${t('seeAll')}</button></div><div class="rail">${[...P].sort((a,b)=>b.n-a.n).slice(0,6).map(pcard).join('')}</div></section>
-<section class="sec"><div class="tech"><svg class="big" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="46" fill="#ffffff1f"/><circle cx="48" cy="36" r="14" fill="#ffd2b3"/><path d="M34 32a14 14 0 0 1 28 0z" fill="#ff6a1a"/><rect x="30" y="29" width="36" height="5" rx="2.5" fill="#ff6a1a"/><path d="M22 86a26 26 0 0 1 52 0z" fill="#fff"/><path d="M42 62h12v24H42z" fill="#0b4fd8"/><path d="M66 58l10-10 6 6-10 10" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/></svg><div><h3>${t('techT')}</h3><p>${t('techS')}</p><button class="btn acc" style="height:44px;font-size:15px" data-act="go" data-v="services">${t('bookNow')}</button></div></div></section>
+<section class="sec"><div class="tech"><svg class="big" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="46" fill="#ffffff1f"/><circle cx="48" cy="36" r="14" fill="#ffd2b3"/><path d="M34 32a14 14 0 0 1 28 0z" fill="#ce2027"/><rect x="30" y="29" width="36" height="5" rx="2.5" fill="#ce2027"/><path d="M22 86a26 26 0 0 1 52 0z" fill="#fff"/><path d="M42 62h12v24H42z" fill="#174583"/><path d="M66 58l10-10 6 6-10 10" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/></svg><div><h3>${t('techT')}</h3><p>${t('techS')}</p><button class="btn acc" style="height:44px;font-size:15px" data-act="go" data-v="services">${t('bookNow')}</button></div></div></section>
 <section class="sec"><div class="sh"><h2>${t('brands')}</h2></div><div class="brands">${brands.map(b=>`<button data-act="shopbrand" data-v="${esc(b)}" style="color:${P.find(p=>p.b==b).c}">${esc(b)}</button>`).join('')}</div></section>
 <section class="sec"><div class="sh"><h2>${t('deals')}</h2><button class="more" data-act="shopdeal">${t('seeAll')}</button></div><div class="rail">${P.filter(p=>p.old).map(pcard).join('')}</div></section>
 <section class="sec"><div class="sh"><h2>${t('parts')}</h2><button class="more" data-act="go" data-v="parts">${t('seeAll')}</button></div><div class="rail">${R.map(pcard).join('')}</div></section>
