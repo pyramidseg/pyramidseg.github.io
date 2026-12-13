@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#06276e">
+<meta name="theme-color" content="#0f2c5e">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="TG Admin">
+<meta name="apple-mobile-web-app-title" content="بيراميدز Admin">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>لوحة تحكم Technical Group</title>
-<meta name="claude:search" content="Admin dashboard for the Technical Group air-conditioning marketplace. The owner signs in, sees incoming orders and service bookings live with today's figures, updates each order's status, calls or messages customers, and edits products, photos and service prices. Arabic, deep blue and orange.">
+<title>لوحة تحكم بيراميدز</title>
+<meta name="claude:search" content="Admin dashboard for the Pyramids (بيراميدز) refrigeration and AC spare parts marketplace. The owner signs in, sees incoming orders and service bookings live with today's figures, updates each order's status, calls or messages customers, and edits products, photos and service prices. Arabic, deep blue and orange.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f6fa,#070d1c);--card:light-dark(#fff,#0f1830);--soft:light-dark(#edf2fd,#16224a);--ink:light-dark(#0b1430,#e9eefa);--mut:light-dark(#6b7690,#8f9bb5);--line:light-dark(#e6eaf2,#1e2a45);--pri:#0b4fd8;--deep:#06276e;--acc:#ff6a1a;--ok:#12a35f;--bad:#e0322a;--sh:0 6px 22px light-dark(#0a1e5014,#00000066)}
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fa,#070d1c);--card:light-dark(#fff,#0f1830);--soft:light-dark(#edf2fd,#16224a);--ink:light-dark(#0b1430,#e9eefa);--mut:light-dark(#6b7690,#8f9bb5);--line:light-dark(#e6eaf2,#1e2a45);--pri:#174583;--deep:#0f2c5e;--acc:#ce2027;--ok:#12a35f;--bad:#e0322a;--sh:0 6px 22px light-dark(#0a1e5014,#00000066)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Cairo,system-ui,sans-serif;overflow-x:clip}
@@ -49,8 +49,8 @@ textarea.in{height:auto;min-height:70px;padding:10px 12px}
 </style>
 <div id="login">
   <form class="lbox" id="lform" novalidate>
-    <div class="mk"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#0b4fd8"/><g stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M20 8v24M9.6 14l20.8 12M9.6 26l20.8-12"/><path d="M16.5 9.5 20 12l3.5-2.5M16.5 30.5 20 28l3.5 2.5"/></g><circle cx="20" cy="20" r="3.2" fill="#ff6a1a"/></svg>لوحة التحكم</div>
-    <p>Technical Group · للمسؤولين بس</p>
+    <div class="mk" style="flex-direction:column"><img src="logo.png" alt="بيراميدز" style="width:180px;height:auto">لوحة التحكم</div>
+    <p style="text-align:center">للمسؤولين بس</p>
     <label class="fld"><span>الإيميل</span><input class="in" id="lEmail" type="email" autocomplete="username" dir="ltr"></label>
     <label class="fld"><span>الباسورد</span><input class="in" id="lPass" type="password" autocomplete="current-password" dir="ltr"></label>
     <div class="err" id="lErr"></div>
@@ -73,7 +73,7 @@ header h1 svg{width:34px;height:34px}
 .tabs .n:empty{display:none}
 </style>
 <div id="main" class="hide">
-<header><div class="wrap"><h1><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#0b4fd8"/><g stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M20 8v24M9.6 14l20.8 12M9.6 26l20.8-12"/></g><circle cx="20" cy="20" r="3.2" fill="#ff6a1a"/></svg>لوحة التحكم</h1><span class="live"><i></i>مباشر</span><a class="hb" href="./" target="_blank" rel="noopener" style="text-decoration:none">الأبلكيشن</a><button class="hb" id="logout">خروج</button></div></header>
+<header><div class="wrap"><h1><span style="background:#fff;border-radius:10px;padding:4px 7px;display:flex"><img src="mark.png" alt="" style="height:28px;width:auto"></span>لوحة التحكم</h1><span class="live"><i></i>مباشر</span><a class="hb" href="./" target="_blank" rel="noopener" style="text-decoration:none">الأبلكيشن</a><button class="hb" id="logout">خروج</button></div></header>
 <nav class="tabs" id="tabs">
   <button data-tab="orders" aria-current="page">الطلبات <span class="n" id="newN"></span></button>
   <button data-tab="products">المنتجات</button>
@@ -86,7 +86,7 @@ header h1 svg{width:34px;height:34px}
 .stat{background:var(--card);border-radius:18px;padding:14px;box-shadow:var(--sh)}
 .stat small{display:block;color:var(--mut);font-size:13px;font-weight:700}
 .stat b{font-size:26px;font-weight:800;line-height:1.3}
-.stat.hot{background:var(--acc);color:#fff}.stat.hot small{color:#ffe3d3}
+.stat.hot{background:var(--acc);color:#fff}.stat.hot small{color:#ffd9da}
 .bar{display:flex;gap:8px;overflow-x:auto;margin-top:14px;padding-bottom:4px;scrollbar-width:none}
 .chip{flex:none;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-weight:700;font-size:14px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -96,7 +96,7 @@ header h1 svg{width:34px;height:34px}
 .oc.s0{border-inline-start-color:var(--acc)}.oc.s1{border-inline-start-color:var(--pri)}.oc.s2{border-inline-start-color:#8a5cf6}.oc.s3{border-inline-start-color:var(--ok)}.oc.sx{border-inline-start-color:var(--bad);opacity:.7}
 .oh{display:flex;justify-content:space-between;align-items:start;gap:8px}
 .kind{font-size:12px;font-weight:800;border-radius:8px;padding:1px 8px;background:var(--soft);color:var(--pri)}
-.kind.b{background:#fff1e8;color:#c24a0a}
+.kind.b{background:#fdecec;color:#b01c22}
 .no{font-weight:800;font-size:16px}
 .tm{font-size:12px;color:var(--mut)}
 .tot{font-weight:800;font-size:18px;text-align:end}
@@ -112,7 +112,7 @@ header h1 svg{width:34px;height:34px}
 .cx{background:none;border:0;color:var(--bad);font-weight:700;font-size:13px;padding:4px 0;align-self:flex-start;min-height:32px}
 .empty{text-align:center;color:var(--mut);padding:50px 10px}
 .new-flash{animation:fl 1.2s ease-out 2}
-@keyframes fl{0%{box-shadow:0 0 0 0 #ff6a1a88}100%{box-shadow:0 0 0 14px #ff6a1a00}}
+@keyframes fl{0%{box-shadow:0 0 0 0 #ce202788}100%{box-shadow:0 0 0 14px #ce202700}}
 </style>
 <main class="wrap" id="pOrders">
   <div class="stats" id="stats"></div>
@@ -215,7 +215,7 @@ const renderStats=()=>{
   const bk=orders.filter(o=>o.type=='b'&&o.status>=0&&o.status<3).length;
   $('#stats').innerHTML=[['طلبات النهارده',num(today)],['محتاجة تأكيد',num(pend),pend?'hot':''],['مبيعات الشهر',money(month)],['حجوزات مفتوحة',num(bk)]].map(([l,v,c])=>`<div class="stat ${c||''}"><small>${l}</small><b>${v}</b></div>`).join('');
   $('#newN').textContent=pend?num(pend):'';
-  document.title=(pend?`(${pend}) `:'')+'لوحة تحكم Technical Group';
+  document.title=(pend?`(${pend}) `:'')+'لوحة تحكم بيراميدز';
 };
 const renderFilters=()=>{
   $('#fStatus').innerHTML=[['open','المفتوحة'],['0','جديد'],['1','مؤكد'],['2','جاري التنفيذ'],['3','مكتمل'],['-1','ملغي'],['all','الكل']].map(([v,l])=>`<button class="chip" data-f="st" data-v="${v}" aria-pressed="${F.st==v}">${l}</button>`).join('');
@@ -259,7 +259,7 @@ const renderProducts=()=>{
 const watchProducts=()=>{unsub.push(db.collection('products').onSnapshot(s=>{products=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||0)-(b.order||0));renderProducts()}))};
 let editImg=null;
 const editP=id=>{
-  const p=products.find(x=>x.id==id)||{cat:'ac',inv:1,heat:1,w:5,hp:1.5,r:4.5,n:0,c:'#0b4fd8',k:'remote'};
+  const p=products.find(x=>x.id==id)||{cat:'ac',inv:1,heat:1,w:5,hp:1.5,r:4.5,n:0,c:'#174583',k:'remote'};
   editImg=p.img||null;const isNew=!id;
   open(`<div class="shd"><h2>${isNew?'منتج جديد':'تعديل منتج'}</h2><button class="x" data-close>×</button></div>
   <form id="pform" novalidate data-id="${esc(id||'')}">
@@ -272,7 +272,7 @@ const editP=id=>{
     <div class="g2"><label class="fld"><span>الماركة</span><input class="in" id="eB" dir="ltr" value="${esc(p.b||'')}"></label>
     <label class="fld"><span>القدرة (حصان)</span><select class="in" id="eHp">${[1.5,2.25,3,4,5].map(h=>`<option ${+p.hp==h?'selected':''}>${h}</option>`).join('')}</select></label></div>
     <div class="g2"><label class="fld"><span>الضمان (سنين)</span><input class="in" id="eW" type="number" value="${esc(p.w||5)}"></label>
-    <label class="fld"><span>لون الماركة</span><input class="in" id="eC" type="color" value="${esc(p.c||'#0b4fd8')}" style="padding:4px"></label></div>
+    <label class="fld"><span>لون الماركة</span><input class="in" id="eC" type="color" value="${esc(p.c||'#174583')}" style="padding:4px"></label></div>
     <label class="chk"><input type="checkbox" id="eInv" ${p.inv?'checked':''}>انفرتر</label>
     <label class="chk"><input type="checkbox" id="eHeat" ${p.heat?'checked':''}>بارد / ساخن</label>
    </div>
