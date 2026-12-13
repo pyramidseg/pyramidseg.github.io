@@ -34,16 +34,16 @@ h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.25}
 <style>
 #splash{position:fixed;inset:0;z-index:100;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .4s,visibility .4s;font-family:Montserrat,sans-serif;text-align:center;animation:fade .6s ease-out}
 #splash.gone{opacity:0;visibility:hidden}
-#splash svg{width:120px;height:auto}#splash b{display:block;font-size:40px;font-weight:800;letter-spacing:.06em;color:#1B4B8F;line-height:1}#splash small{display:block;margin-top:8px;font-size:11px;font-weight:600;letter-spacing:.18em;color:#D7262E}
+#splash svg{width:150px;height:auto}#splash b{display:block;font-size:40px;font-weight:800;letter-spacing:.06em;color:#1B4B8F;line-height:1}#splash small{display:block;margin-top:8px;font-size:11px;font-weight:600;letter-spacing:.18em;color:#D7262E}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}}
 .app{max-width:520px;margin:0 auto;min-height:100vh;background:var(--bg);padding-bottom:calc(var(--nav) + 28px + env(safe-area-inset-bottom))}
 </style>
-<div id="splash" role="img" aria-label="بيراميدز - قطع غيار تبريد وتكييف"><svg viewBox="0 0 200 160" aria-hidden="true"><polyline points="22,142 82,48 142,142" fill="none" stroke="#1B4B8F" stroke-width="24"/><polyline points="104,142 142,84 180,142" fill="none" stroke="#D7262E" stroke-width="24"/></svg><div><b>PYRAMIDS</b><small>REFRIGERATION &amp; AC SPARE PARTS</small></div></div>
+<div id="splash" role="img" aria-label="بيراميدز - قطع غيار تبريد وتكييف"><svg viewBox="0 0 240 160" aria-hidden="true"><defs><clipPath id="pkS"><rect width="240" height="150"/></clipPath></defs><g clip-path="url(#pkS)" fill="none" stroke-width="22"><polyline points="6,168 56,88 106,168" stroke="#1B4B8F"/><polyline points="134,168 184,88 234,168" stroke="#1B4B8F"/><polyline points="58,168 120,40 182,168" stroke="#D7262E"/></g></svg><div><b>PYRAMIDS</b><small>REFRIGERATION &amp; AC SPARE PARTS</small></div></div>
 
 <style>
 .top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
 .tr{display:flex;align-items:center;gap:10px;min-height:48px}
-.mark{width:46px;height:46px;border-radius:14px;background:#1B4B8F;display:grid;place-items:center;flex:none;padding:9px}
+.mark{width:46px;height:46px;border-radius:14px;background:#1B4B8F;display:grid;place-items:center;flex:none;padding:8px}
 .mark svg{width:100%;height:auto;display:block}
 .loc{background:none;border:0;padding:0;text-align:start;margin-inline-end:auto;display:flex;flex-direction:column;min-height:44px;justify-content:center}
 .loc small{font-size:12px;color:var(--mut)}
@@ -406,7 +406,7 @@ const isFav=id=>S.fav.includes(id);
 const dayList=()=>{const a=[],now=new Date();for(let i=0;i<10;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);a.push(d)}return a};
 const dstr=d=>d.toLocaleDateString(loc(),{weekday:'short',day:'numeric',month:'short'});
 
-const LOGO='<span class="mark" role="img" aria-label="بيراميدز"><svg viewBox="0 0 200 160" aria-hidden="true"><polyline points="22,142 82,48 142,142" fill="none" stroke="#fff" stroke-width="26"/><polyline points="104,142 142,84 180,142" fill="none" stroke="#FF4A52" stroke-width="26"/></svg></span>';
+const LOGO='<span class="mark" role="img" aria-label="بيراميدز"><svg viewBox="0 0 240 160" aria-hidden="true"><defs><clipPath id="pkL"><rect width="240" height="150"/></clipPath></defs><g clip-path="url(#pkL)" fill="none" stroke-width="26"><polyline points="6,168 56,88 106,168" stroke="#fff"/><polyline points="134,168 184,88 234,168" stroke="#fff"/><polyline points="58,168 120,40 182,168" stroke="#FF4A52"/></g></svg></span>';
 const pic=p=>{const d=p.b?acSvg(p.c):`<svg viewBox="0 0 220 150" aria-hidden="true">${PI[p.k]}</svg>`;return d+(p.img?`<img class="ph" src="${esc(p.img)}" alt="" loading="lazy" onerror="this.remove()">`:'')};
 
 const pcard=p=>{
