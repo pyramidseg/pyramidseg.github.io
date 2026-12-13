@@ -350,6 +350,7 @@ const loadCatalog=async()=>{
     const [ps,ss]=await Promise.all([d.collection('products').get(),d.collection('services').get()]);
     if(!ps.empty){const all=ps.docs.map(x=>norm({id:x.id,...x.data()})).filter(p=>!p.hidden).sort((a,b)=>(a.order||0)-(b.order||0));P.length=0;R.length=0;all.forEach(p=>(p.cat=='part'?R:P).push(p))}
     ss.docs.forEach(x=>{const v=SV.find(s=>s.id==x.id);if(v){const o=x.data();Object.assign(v,{price:+o.price||v.price,ar:o.ar||v.ar,en:o.en||v.en})}});
+    try{const pd=await d.collection('settings').doc('promos').get();if(pd.exists&&Array.isArray(pd.data().slides)&&pd.data().slides.length>=3){const L=pd.data().slides.slice(0,3);T.ar.pr=L.map(s=>[s.arT,s.arS,s.arB]);T.en.pr=L.map(s=>[s.enT||s.arT,s.enS||s.arS,s.enB||s.arB]);L.forEach((s,i)=>{if(s.img)PH[i]=s.img;if(s.go)PA[i]=s.go})}}catch(e){}
     if(!$('#ov').classList.contains('on'))render();
   }catch(e){console.warn('catalog',e)}
 };
@@ -455,13 +456,14 @@ const UNS=(id,w,h)=>`https://images.unsplash.com/photo-${id}?w=${w}&h=${h}&fit=c
 const PEX=(id,w,h)=>`https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${w}&h=${h}&fit=crop`;
 const PH=[UNS('1761330440311-16e160cad236',900,500),UNS('1792799881226-e841c0f9c125',900,500),PEX('16695385',900,500)];
 const TECH=UNS('1792799881226-e841c0f9c125',300,300);
+const PA=['shopinv','go:shop','go:services'];
 const V={};
 V.home=()=>{
-  const pc=['#0f2c5e','#ce2027','#174583'],pa=['shopinv','go:shop','go:services'],deg=['16°','20°','24°'];
+  const pc=['#0f2c5e','#ce2027','#174583'],pa=PA,deg=['16°','20°','24°'];
   const cats=[['ac','go:shop',''],['bolt','shopinv',''],['box','svcgo:install','o'],['wrench','svcgo:maint','o'],['drop','svcgo:clean','o'],['gas','svcgo:gas','o'],['parts','go:parts',''],['tag','shopdeal','']];
   const brands=[...new Set(P.map(p=>p.b))];
   return `
-<div class="promos" id="promos">${T[S.lang].pr.map((x,i)=>`<div class="promo" style="background:linear-gradient(${S.lang=='ar'?'to left':'to right'},${pc[i]} 40%,${pc[i]}d9 60%,${pc[i]}33),url(${PH[i]}) ${S.lang=='ar'?'left':'right'} center/cover no-repeat ${pc[i]}"><div><h3>${x[0]}</h3><p>${x[1]}</p><button data-act="${pa[i].split(':')[0]}" data-v="${pa[i].split(':')[1]||''}">${x[2]}</button></div><div></div></div>`).join('')}</div>
+<div class="promos" id="promos">${T[S.lang].pr.map((x,i)=>`<div class="promo" style="background:linear-gradient(${S.lang=='ar'?'to left':'to right'},${pc[i]} 40%,${pc[i]}d9 60%,${pc[i]}33),url(${String(PH[i]).replace(/[\s"'()<>]/g,'')}) ${S.lang=='ar'?'left':'right'} center/cover no-repeat ${pc[i]}"><div><h3>${esc(x[0])}</h3><p>${esc(x[1])}</p><button data-act="${pa[i].split(':')[0]}" data-v="${pa[i].split(':')[1]||''}">${esc(x[2])}</button></div><div></div></div>`).join('')}</div>
 <div class="dots" id="pdots">${[0,1,2].map(i=>`<i class="${i?'':'on'}"></i>`).join('')}</div>
 <section class="sec"><div class="cats">${cats.map(([i,a,o],k)=>`<button class="cat" data-act="${a.split(':')[0]}" data-v="${a.split(':')[1]||''}"><span class="${o}">${ic(i)}</span>${T[S.lang].c[k]}</button>`).join('')}</div></section>
 <section class="sec"><div class="sh"><h2>${t('best')}</h2><button class="more" data-act="go" data-v="shop">${t('seeAll')}</button></div><div class="rail">${[...P].sort((a,b)=>b.n-a.n).slice(0,6).map(pcard).join('')}</div></section>
