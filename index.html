@@ -877,6 +877,35 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act=fsheet
 if(e.target.closest('[data-act=chip],[data-act=hp]'))setTimeout(sync,0)},true);
 document.addEventListener('click',e=>{if(e.target.closest('[data-act=chip],[data-act=hp]'))setTimeout(sync,0)});}
 
+// ===== Order notifications =====
+{const NK='pyr-notifs';let NT=[];try{NT=JSON.parse(localStorage.getItem(NK)||'[]')}catch(e){}
+const saveN=()=>{try{localStorage.setItem(NK,JSON.stringify(NT.slice(0,40)))}catch(e){}};
+const unread=()=>NT.filter(n=>!n.r).length;
+const MSG={ar:{o:{1:['طلبك اتأكد ✅','بنجهّز طلبك دلوقتي'],2:['طلبك في الطريق 🚚','المندوب جاي لك قريب'],3:['طلبك اتسلّم 🎉','شكراً إنك اخترت بيراميدز'],'-1':['طلبك اتلغى','لو محتاج مساعدة كلمنا']},b:{1:['حجزك اتأكد ✅','الفني هيجيلك في الميعاد'],2:['الفني في الطريق 🛠️','الفني جاي لك دلوقتي'],3:['الخدمة خلصت ✅','شكراً إنك اخترت بيراميدز'],'-1':['حجزك اتلغى','لو محتاج مساعدة كلمنا']}},
+en:{o:{1:['Order confirmed ✅','We are preparing your order'],2:['Order on the way 🚚','Our driver is coming soon'],3:['Order delivered 🎉','Thanks for choosing Pyramids'],'-1':['Order cancelled','Contact us if you need help']},b:{1:['Booking confirmed ✅','The technician will come on time'],2:['Technician on the way 🛠️','The technician is coming now'],3:['Service done ✅','Thanks for choosing Pyramids'],'-1':['Booking cancelled','Contact us if you need help']}}};
+const msg=(type,st)=>((MSG[S.lang]||MSG.ar)[type=='b'?'b':'o']||{})[String(st)];
+const bellBadge=()=>{const n=unread();$$('.bellN').forEach(b=>{b.textContent=n?num(n):'';b.style.display=n?'':'none'})};
+const banner=(ttl,sub)=>{let el=$('#nbanner');if(!el){el=document.createElement('button');el.id='nbanner';el.className='nban';el.dataset.act='notif';document.body.appendChild(el)}
+el.innerHTML=`<span class="nbi">${ic('bell')}</span><span class="nbt"><b>${esc(ttl)}</b><small>${esc(sub)}</small></span>`;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(banner.h);banner.h=setTimeout(()=>el.classList.remove('on'),5000);
+try{const H=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics;if(H)H.notification({type:'SUCCESS'});else if(navigator.vibrate)navigator.vibrate([20,60,20])}catch(e){}};
+const sysNotify=async(ttl,sub,tag)=>{try{if(!('Notification' in window)||Notification.permission!=='granted')return;if(document.visibilityState==='visible')return;const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();const o={body:sub,icon:'Technical-Group-App/icon-192.png',badge:'Technical-Group-App/icon-192.png',tag,lang:S.lang,dir:S.lang=='ar'?'rtl':'ltr'};if(r&&r.showNotification)r.showNotification(ttl,o);else new Notification(ttl,o)}catch(e){}};
+const onStatus=(o,st)=>{const m=msg(o.type,st);if(!m)return;NT.unshift({id:o.id,no:o.no,type:o.type,st,at:Date.now(),r:false});saveN();bellBadge();banner(m[0],(S.lang=='ar'?'رقم ':'No. ')+o.no+' · '+m[1]);sysNotify(m[0],(S.lang=='ar'?'رقم ':'No. ')+o.no+' · '+m[1],'o'+o.id)};
+const subs={};let NS={};try{NS=JSON.parse(localStorage.getItem('pyr-nst')||'{}')}catch(e){}const saveNS=()=>{try{localStorage.setItem('pyr-nst',JSON.stringify(NS))}catch(e){}};
+const attach=async()=>{const d=await fbReady;if(!d)return;S.orders.filter(o=>o.id).slice(0,25).forEach(o=>{if(subs[o.id])return;if(!(o.id in NS)){NS[o.id]=o.status||0;saveNS()}subs[o.id]=d.collection('orders').doc(o.id).onSnapshot(x=>{if(!x.exists)return;const st=x.data().status;const cur=S.orders.find(y=>y.id==o.id);if(!cur)return;if(cur.status!==st){cur.status=st;save()}if(NS[o.id]===st)return;NS[o.id]=st;saveNS();onStatus(cur,st);if(view=='orders'&&!$('#ov').classList.contains('on'))$('#app').innerHTML=V.orders()},()=>{})})};
+setInterval(attach,4000);setTimeout(attach,1500);
+const ago=ts=>{const m=Math.round((Date.now()-ts)/60000),ar=S.lang=='ar';if(m<1)return ar?'دلوقتي':'now';if(m<60)return ar?`من ${num(m)} دقيقة`:`${m} min ago`;const h=Math.round(m/60);if(h<24)return ar?`من ${num(h)} ساعة`:`${h} h ago`;return new Date(ts).toLocaleDateString(S.lang=='ar'?'ar-EG':'en-GB',{day:'numeric',month:'short'})};
+const perm=()=>('Notification' in window)?Notification.permission:'na';
+const nsheet=()=>{const ar=S.lang=='ar';const p=perm();
+open(`${sheetHead(t('notif'))}${p==='default'?`<button class="nperm" data-act="nperm"><span class="nbi">${ic('bell')}</span><span class="nbt"><b>${ar?'فعّل الإشعارات':'Turn on notifications'}</b><small>${ar?'عشان يوصلك تنبيه لما طلبك يتأكد أو يكون في الطريق':'Get alerted when your order is confirmed or on the way'}</small></span></button>`:''}
+${NT.length?`<div class="nlist">${NT.map(n=>{const m=msg(n.type,n.st)||['',''];return `<button class="nitem ${n.r?'':'un'}" data-act="go" data-v="orders"><span class="nbi s${n.st}">${ic(n.st==-1?'x':n.type=='b'?'wrench':n.st==2?'truck':'check')}</span><span class="nbt"><b>${esc(m[0])}</b><small>${ar?'رقم ':'No. '}${esc(n.no)} · ${ago(n.at)}</small></span></button>`}).join('')}</div>`:`<div class="empty" style="padding:30px 0">${ic('bell')}${t('notifE')}</div>`}`);
+NT.forEach(n=>n.r=true);saveN();bellBadge()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act=notif],[data-act=nperm]');if(!b)return;e.stopImmediatePropagation();
+if(b.dataset.act=='nperm'){try{Notification.requestPermission().then(()=>nsheet())}catch(_){}return}
+if(b.id=='nbanner')b.classList.remove('on');nsheet()},true);
+document.addEventListener('submit',e=>{if(['coForm','bookForm'].includes(e.target.id)&&perm()==='default'){try{Notification.requestPermission()}catch(_){}}},true);
+const addBell=()=>{const tr=$('#top .tr');if(!tr||tr.querySelector('.bellb'))return;const cart=tr.querySelector('[data-v=cart]');const b=document.createElement('button');b.className='ib bellb';b.dataset.act='notif';b.setAttribute('aria-label',t('notif'));b.innerHTML=ic('bell')+'<span class="bellN"></span>';if(cart)tr.insertBefore(b,cart);else tr.appendChild(b);bellBadge()};
+new MutationObserver(addBell).observe($('#top'),{childList:true});addBell();}
+
 view=views.includes(location.hash.slice(1))?location.hash.slice(1):'home';
 render();
 loadCatalog();
@@ -1068,6 +1097,25 @@ html body .pc,html body .vt,html body .card,html body .mset,html body .svcs{bord
 <style id="bg">
 :root{--grad:#F5F5F7!important;--bg:#F5F5F7}
 :root[data-theme=dark]{--grad:#000!important;--bg:#000}
+</style>
+<style id="notifs">
+#top .tr .bellb{position:relative;margin-inline-start:auto}
+#top .tr .bellb+[data-v=cart]{margin-inline-start:8px}
+.bellN{position:absolute;top:4px;inset-inline-end:4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--acc);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--bg)}
+.nban{all:unset;box-sizing:border-box;position:fixed;z-index:60;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;max-width:496px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:24px;cursor:pointer;color:var(--ink);
+background:linear-gradient(135deg,rgba(255,255,255,.78),rgba(255,255,255,.5));-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border:1px solid rgba(255,255,255,.85);box-shadow:inset 0 1px 1px #fff,0 16px 40px -12px rgba(16,24,40,.35);
+transform:translateY(-140%);opacity:0;transition:transform .45s cubic-bezier(.25,.8,.25,1),opacity .3s}
+:root[data-theme=dark] .nban{background:linear-gradient(135deg,rgba(40,44,60,.82),rgba(20,22,34,.7));border-color:rgba(255,255,255,.2);box-shadow:inset 0 1px 1px rgba(255,255,255,.25),0 16px 40px -12px rgba(0,0,0,.7)}
+.nban.on{transform:none;opacity:1}
+.nbi{width:40px;height:40px;border-radius:12px;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.nbi .ic{width:20px;height:20px}
+.nbi.s3{background:var(--ok)}.nbi.s-1{background:var(--acc)}.nbi.s2{background:#E08A00}
+.nbt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;text-align:start}
+.nbt b{font-size:15px}.nbt small{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nlist{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.nitem,.nperm{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:12px;padding:12px;border-radius:18px;cursor:pointer;color:var(--ink);background:var(--g2,var(--card));border:1px solid var(--g2b,var(--line))}
+.nitem.un{box-shadow:inset 3px 0 0 var(--pri)}[dir=rtl] .nitem.un{box-shadow:inset -3px 0 0 var(--pri)}
+.nperm{margin:6px 0 12px;background:var(--tint)}
 </style>
 </body>
 </html>
