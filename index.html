@@ -261,6 +261,45 @@ nav.tabs button[aria-current=page]::before{content:"";position:absolute;top:-6px
 .toast{position:fixed;bottom:calc(var(--nav) + 18px);left:50%;transform:translate(-50%,10px);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:14px;font-weight:600;z-index:60;opacity:0;pointer-events:none;transition:.25s;display:flex;gap:8px;align-items:center;font-size:14px}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
+<style id="glass">
+/* ===== Liquid Glass ===== */
+:root{--gl:rgba(255,255,255,.5);--gl2:rgba(255,255,255,.68);--glb:rgba(255,255,255,.78);--gls:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(255,255,255,.3),0 10px 30px -10px rgba(27,75,143,.22);--blur:blur(22px) saturate(180%);--act:rgba(27,75,143,.13)}
+:root[data-theme=dark]{--gl:rgba(30,38,58,.45);--gl2:rgba(34,44,66,.62);--glb:rgba(255,255,255,.14);--gls:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(255,255,255,.04),0 12px 32px -10px rgba(0,0,0,.55);--act:rgba(110,155,234,.2)}
+:root{--grad:radial-gradient(60% 38% at 92% 4%,#9BBBEF 0%,rgba(155,187,239,0) 70%),radial-gradient(55% 32% at 4% 34%,#C4D7F6 0%,rgba(196,215,246,0) 70%),radial-gradient(55% 34% at 12% 96%,#F3B6BC 0%,rgba(243,182,188,0) 70%),radial-gradient(50% 32% at 96% 68%,#D3E0F7 0%,rgba(211,224,247,0) 70%),linear-gradient(180deg,#E8EFFA 0%,#F6F3F6 100%)}
+:root[data-theme=dark]{--grad:radial-gradient(60% 38% at 92% 4%,#26498C 0%,rgba(38,73,140,0) 70%),radial-gradient(55% 32% at 4% 40%,#162B55 0%,rgba(22,43,85,0) 70%),radial-gradient(55% 34% at 12% 96%,#5C1B28 0%,rgba(92,27,40,0) 70%),linear-gradient(180deg,#0C1424 0%,#0A0D14 100%)}
+.pc,.card,.bt.wh,.bt.lb,.cat span,.ib,.sbox label,.chip,.svcs,.trust div,.brands button,.oc,.spec,.pm,.day,.sel,.x,.rm,.in,.btn.gbtn{background:var(--gl)!important;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--glb)!important;box-shadow:var(--gls)!important}
+.chip[aria-pressed=true],.day[aria-pressed=true]{background:var(--ink)!important;border-color:transparent!important}
+.pm[aria-pressed=true]{border:1.5px solid var(--pri)!important}
+.svc[aria-pressed=true]{background:var(--act)}
+.bt.lb{background:rgba(27,75,143,.14)!important}:root[data-theme=dark] .bt.lb{background:rgba(110,155,234,.16)!important}
+.pimg{background:rgba(255,255,255,.5)}:root[data-theme=dark] .pimg{background:rgba(255,255,255,.06)}
+.stp{background:transparent;border-color:var(--glb)}
+.top{background:rgba(255,255,255,.28);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%)}
+:root[data-theme=dark] .top{background:rgba(10,14,22,.35)}
+.fbar{background:transparent}
+/* floating glass tab bar */
+nav.tabs{left:14px;right:14px;bottom:calc(10px + env(safe-area-inset-bottom))}
+nav.tabs .in2{max-width:492px;height:var(--nav);padding:6px;border-radius:34px;background:var(--gl2);-webkit-backdrop-filter:blur(28px) saturate(190%);backdrop-filter:blur(28px) saturate(190%);border:1px solid var(--glb);box-shadow:var(--gls),0 20px 44px -14px rgba(16,24,40,.38)}
+nav.tabs button{border-radius:28px;transition:background .2s}
+nav.tabs button[aria-current=page]{background:var(--act)}
+nav.tabs button[aria-current=page]::before{display:none}
+.app{padding-bottom:calc(var(--nav) + 44px + env(safe-area-inset-bottom))}
+.bbar{bottom:calc(var(--nav) + 24px + env(safe-area-inset-bottom));background:var(--gl2);border:1px solid var(--glb);box-shadow:var(--gls),0 16px 40px -12px rgba(16,24,40,.3)}
+.toast{bottom:calc(var(--nav) + 34px);background:rgba(17,24,39,.78);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.18)}
+/* sheets */
+.ov{background:rgba(11,18,32,.32)}
+.sheet{background:var(--gl2);-webkit-backdrop-filter:blur(34px) saturate(180%);backdrop-filter:blur(34px) saturate(180%);border-top:1px solid var(--glb);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.dbody{background:transparent}
+.sbar{background:var(--gl2)}
+/* glass sheen on colored surfaces */
+.btn,.add{position:relative;overflow:hidden}
+.bt.big::after,.bt.red::after,.bt.dk::after,.btn:not(.ghost):not(.gbtn)::after,.add::after,.mark::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(165deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.06) 38%,rgba(255,255,255,0) 60%);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.14)}
+.mark{position:relative;overflow:hidden}
+.bt.red{background:rgba(215,38,46,.9)}
+.bt.dk{background:rgba(14,17,22,.8)!important;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.bt.big{box-shadow:0 16px 34px -14px rgba(27,75,143,.6)}
+.offbar{background:rgba(14,17,22,.8);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+</style>
 <div class="ov" id="ov" data-act="ovclose"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
