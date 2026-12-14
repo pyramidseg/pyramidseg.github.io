@@ -273,7 +273,9 @@ const waMsg=o=>{const n=(o.name||'').split(' ')[0],no=o.no||'',b=o.type=='b',s=o
 if(s==-1)return `${h}للأسف ${b?'حجزك':'طلبك'} رقم ${no} من بيراميدز اتلغى. لو محتاج أي مساعدة إحنا موجودين.`;
 if(b)return [`${h}حجزك رقم ${no} وصلنا وهنأكد معاك الميعاد قريب.`,`${h}حجزك رقم ${no} اتأكد ✅ الفني هيجيلك ${o.date||''} ${o.slot||''}.`,`${h}الفني في الطريق ليك دلوقتي 🛠️ (حجز رقم ${no}).`,`${h}الخدمة خلصت ✅ شكراً إنك اخترت بيراميدز.`][s]||'';
 return [`${h}طلبك رقم ${no} وصلنا وهنأكده معاك قريب.`,`${h}طلبك رقم ${no} اتأكد ✅ وبنجهزه دلوقتي.`,`${h}طلبك رقم ${no} في الطريق ليك 🚚`,`${h}طلبك رقم ${no} اتسلّم 🎉 شكراً إنك اخترت بيراميدز.`][s]||''};
-const setStatus=async(id,st)=>{try{await db.collection('orders').doc(id).update({status:st});toast(st>0||st==-1?'اتحدثت الحالة، والعميل هيوصله إشعار في الأبلكيشن':'اتحدثت الحالة')}catch(e){toast('محصلش تحديث، جرّب تاني')}};
+const PUSH_URL='https://script.google.com/macros/s/AKfycbx0mFB39sqErZV-3vxUDQ02lYPUd4t7AepODbzjWh9S7HFkxPoh8N1N5bGhrCnh51z9/exec';
+const pushNotify=async id=>{try{const tk=await auth.currentUser.getIdToken();const r=await fetch(PUSH_URL,{method:'POST',body:JSON.stringify({id,idToken:tk})}).then(x=>x.json());if(r&&r.ok&&r.sent>0)toast('📲 اتبعت إشعار لموبايل العميل');else if(r&&r.ok)toast('اتحدثت الحالة · العميل مش مفعّل الإشعارات، بلّغه واتساب')}catch(e){console.warn('push',e)}};
+const setStatus=async(id,st)=>{try{await db.collection('orders').doc(id).update({status:st});toast('اتحدثت الحالة');if(st>0||st==-1)pushNotify(id)}catch(e){toast('محصلش تحديث، جرّب تاني')}};
 
 // ===== Products =====
 const renderProducts=()=>{
