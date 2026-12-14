@@ -944,6 +944,19 @@ const admRow=()=>{if(!isAdminU())return '';const ar=S.lang=='ar';return `<a clas
 const addBell=()=>{const tr=$('#top .tr');if(!tr||tr.querySelector('.bellb'))return;const cart=tr.querySelector('[data-v=cart]');const b=document.createElement('button');b.className='ib bellb';b.dataset.act='notif';b.setAttribute('aria-label',t('notif'));b.innerHTML=ic('bell')+'<span class="bellN"></span>';if(cart)tr.insertBefore(b,cart);else tr.appendChild(b);bellBadge()};
 new MutationObserver(addBell).observe($('#top'),{childList:true});addBell();}
 
+// ===== Stock (inventory) =====
+{const has=p=>p&&p.stock!=null&&p.stock!=='';const oos=p=>has(p)&&+p.stock<=0;const low=p=>has(p)&&+p.stock>0&&+p.stock<=3;
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act=quick],[data-act=dadd]');if(!el)return;const p=find(el.dataset.id);if(!p)return;const ar=S.lang=='ar';
+if(oos(p)){e.stopImmediatePropagation();e.preventDefault();toast(ar?'للأسف الكمية نفذت':'Sorry, sold out');return}
+const inCart=S.cart.filter(c=>c.id==p.id).reduce((a,c)=>a+c.q,0),want=el.dataset.act=='dadd'?sheetQ:1;
+if(has(p)&&inCart+want>+p.stock){e.stopImmediatePropagation();e.preventDefault();toast(ar?`المتاح ${num(p.stock)} بس`:`Only ${p.stock} available`)}},true);
+let busy=false;const mark=()=>{busy=false;const ar=S.lang=='ar';
+document.querySelectorAll('.pc[data-id]').forEach(c=>{const p=find(c.dataset.id);if(!p)return;const o=oos(p),l=low(p);if(c.classList.contains('oos')!==o)c.classList.toggle('oos',o);let b=c.querySelector('.stk');const txt=o?(ar?'نفذت الكمية':'Sold out'):l?(ar?`فاضل ${num(p.stock)} بس`:`Only ${p.stock} left`):'';
+if(txt){if(!b){b=document.createElement('span');b.className='stk';const im=c.querySelector('.pimg');if(im)im.appendChild(b)}if(b&&b.textContent!==txt){b.textContent=txt;b.classList.toggle('lo',!o)}}else if(b)b.remove()});
+const da=document.querySelector('[data-act=dadd]');if(da){const p=find(da.dataset.id);if(oos(p)&&!da.disabled){da.disabled=true;da.textContent=ar?'نفذت الكمية':'Sold out'}}};
+new MutationObserver(()=>{if(!busy){busy=true;requestAnimationFrame(mark)}}).observe(document.getElementById('app'),{childList:true,subtree:true});
+new MutationObserver(()=>{if(!busy){busy=true;requestAnimationFrame(mark)}}).observe(document.getElementById('ov')||document.body,{childList:true,subtree:true});}
+
 view=views.includes(location.hash.slice(1))?location.hash.slice(1):'home';
 render();
 loadCatalog();
@@ -1168,6 +1181,13 @@ html body [data-act=asign]{background:#000!important;color:#fff!important;border
 <style id="admin-in-app">
 .admrow{text-decoration:none}
 .mi.adm{background:linear-gradient(135deg,#1B4B8F,#0F2545)!important;color:#fff!important}
+</style>
+<style id="stock">
+.pimg{position:relative}
+.stk{position:absolute;bottom:8px;inset-inline-start:8px;z-index:2;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;color:#fff;background:rgba(17,24,39,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.stk.lo{background:rgba(224,138,0,.9)}
+.pc.oos .pimg img,.pc.oos .pimg svg{filter:grayscale(1);opacity:.55}
+.pc.oos .add{opacity:.35}
 </style>
 </body>
 </html>
