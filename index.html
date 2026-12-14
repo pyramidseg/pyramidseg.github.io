@@ -900,9 +900,15 @@ open(`${sheetHead(t('notif'))}${p==='default'?`<button class="nperm" data-act="n
 ${NT.length?`<div class="nlist">${NT.map(n=>{const m=msg(n.type,n.st)||['',''];return `<button class="nitem ${n.r?'':'un'}" data-act="go" data-v="orders"><span class="nbi s${n.st}">${ic(n.st==-1?'x':n.type=='b'?'wrench':n.st==2?'truck':'check')}</span><span class="nbt"><b>${esc(m[0])}</b><small>${ar?'رقم ':'No. '}${esc(n.no)} · ${ago(n.at)}</small></span></button>`}).join('')}</div>`:`<div class="empty" style="padding:30px 0">${ic('bell')}${t('notifE')}</div>`}`);
 NT.forEach(n=>n.r=true);saveN();bellBadge()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act=notif],[data-act=nperm]');if(!b)return;e.stopImmediatePropagation();
-if(b.dataset.act=='nperm'){try{Notification.requestPermission().then(()=>nsheet())}catch(_){}return}
+if(b.dataset.act=='nperm'){try{Notification.requestPermission().then(()=>{nsheet();pushSync()})}catch(_){}return}
 if(b.id=='nbanner')b.classList.remove('on');nsheet()},true);
-document.addEventListener('submit',e=>{if(['coForm','bookForm'].includes(e.target.id)&&perm()==='default'){try{Notification.requestPermission()}catch(_){}}},true);
+document.addEventListener('submit',e=>{if(['coForm','bookForm'].includes(e.target.id)&&perm()==='default'){try{Notification.requestPermission().then(()=>setTimeout(pushSync,1500))}catch(_){}}},true);
+const PT='pyr-ptok';let PTK={};try{PTK=JSON.parse(localStorage.getItem(PT)||'{}')}catch(e){}
+let pushTok=null,pushTry=0;
+const pushInit=async()=>{if(pushTok)return pushTok;if(location.protocol!=='https:'||!('serviceWorker' in navigator)||perm()!=='granted'||(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()))return null;if(Date.now()-pushTry<60000)return null;pushTry=Date.now();
+const d=await fbReady;if(!d)return null;try{await loadJs(`https://www.gstatic.com/firebasejs/${FBV}/firebase-messaging-compat.js`);if(firebase.messaging.isSupported&&!(await firebase.messaging.isSupported()))return null;const reg=await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;pushTok=await firebase.messaging().getToken({serviceWorkerRegistration:reg});return pushTok}catch(e){console.warn('push',e);return null}};
+const pushSync=async()=>{const tok=await pushInit();if(!tok)return;const d=await fbReady;S.orders.filter(o=>o.id&&o.status!==3&&o.status!==-1).slice(0,25).forEach(o=>{if(PTK[o.id]===tok)return;PTK[o.id]=tok;d.collection('orders').doc(o.id).collection('tokens').doc(tok).set({at:firebase.firestore.FieldValue.serverTimestamp(),lang:S.lang}).then(()=>{try{localStorage.setItem(PT,JSON.stringify(PTK))}catch(e){}}).catch(e=>{delete PTK[o.id];console.warn('tok',e)})})};
+setInterval(pushSync,5000);setTimeout(pushSync,2500);
 const addBell=()=>{const tr=$('#top .tr');if(!tr||tr.querySelector('.bellb'))return;const cart=tr.querySelector('[data-v=cart]');const b=document.createElement('button');b.className='ib bellb';b.dataset.act='notif';b.setAttribute('aria-label',t('notif'));b.innerHTML=ic('bell')+'<span class="bellN"></span>';if(cart)tr.insertBefore(b,cart);else tr.appendChild(b);bellBadge()};
 new MutationObserver(addBell).observe($('#top'),{childList:true});addBell();}
 
