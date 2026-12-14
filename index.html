@@ -466,8 +466,9 @@ const submitOrder=async o=>{
   return ref.id;
 };
 let refreshing=false;
+let refreshedAt=0;
 const refreshOrders=async()=>{
-  if(refreshing)return;const d=await fbReady;if(!d)return;refreshing=true;let ch=false;
+  if(refreshing||Date.now()-refreshedAt<60000)return;refreshedAt=Date.now();const d=await fbReady;if(!d)return;refreshing=true;let ch=false;
   await Promise.all(S.orders.filter(o=>o.id).map(async o=>{try{const x=await d.collection('orders').doc(o.id).get();if(x.exists){const st=x.data().status;if(st!==o.status){o.status=st;ch=true}}}catch(e){}}));
   refreshing=false;if(ch){save();if(view=='orders')$('#app').innerHTML=V.orders()}
 };
@@ -765,7 +766,7 @@ addEventListener('popstate',()=>{if(popSkip){popSkip=false;return}if(sheetH){she
 const bump=()=>{const d=$('#cartCount');if(d){d.classList.remove('bump');void d.offsetWidth;d.classList.add('bump')}};
 const refreshCount=()=>{const n=cartTotals().n,d=$('#cartCount');if(d)d.textContent=n?num(n):''};
 const addCart=(id,q,inst)=>{const c=S.cart.find(c=>c.id==id&&!!c.inst==!!inst);if(c)c.q=Math.min(10,c.q+q);else S.cart.push({id,q,inst:!!inst});save();refreshCount();bump();toast(t('added'))};
-const genNo=p=>p+'-'+String(Math.floor(100000+Math.random()*900000));
+const genNo=p=>{let n;try{n=crypto.getRandomValues(new Uint32Array(1))[0]%90000000}catch(e){n=Math.floor(Math.random()*90000000)}return p+'-'+String(10000000+n)};
 const sheetHead=title=>`<div class="grab"></div><div class="shd"><h2>${title}</h2><button class="x" data-act="close" aria-label="${t('close')}">${ic('x')}</button></div>`;
 
 const detail=id=>{
@@ -958,7 +959,7 @@ const waNum=()=>{let n=String(CONTACT.wa||CONTACT.phone||'').replace(/\D/g,'');i
 const contactHTML=()=>{const c=CONTACT,ar=S.lang=='ar',wa=waNum();if(!c.phone&&!wa)return'';const hrs=ar?c.hours:(c.hoursEn||c.hours);
   return `<section class="sec"><div class="card ctc"><div><b>${t('cHelp')}</b><small>${esc(hrs||t('cSub'))}</small></div><div class="ctb">${c.phone?`<a class="btn ghost" href="tel:${esc(c.phone)}">${ic('phone')}${t('cCall')}</a>`:''}${wa?`<a class="btn wa" href="https://wa.me/${wa}" target="_blank" rel="noopener">${WAICON}${t('cWa')}</a>`:''}</div>${c.email?`<a class="more" href="mailto:${esc(c.email)}" dir="ltr">${esc(c.email)}</a>`:''}</div></section>`};
 const privLink=()=>`<p class="note"><a href="privacy.html">${t('priv')}</a></p>`;
-{const h=V.home,a=V.account,o=V.orders;V.home=()=>h().replace('<section class="sec"><div class="trust">',contactHTML()+'<section class="sec"><div class="trust">')+privLink();V.account=()=>a()+contactHTML()+privLink();V.orders=()=>o()+contactHTML()}
+{const h=V.home,a=V.account,o=V.orders;V.home=()=>h()+contactHTML()+privLink();V.account=()=>a()+contactHTML()+privLink();V.orders=()=>o()+contactHTML()}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
   if(a=='adel')open(`${sheetHead(t('aDel'))}<p style="color:var(--mut);font-size:14px;margin-bottom:14px">${t('aDelS')}</p><div class="err" role="alert" id="dErr"></div><button class="btn full" style="background:var(--acc)" data-act="adelok">${t('aDelOk')}</button>`);
   else if(a=='adelok'){if(!USER)return;b.disabled=true;const u=USER,keep={...PROF};try{await db.collection('users').doc(u.uid).delete()}catch(_){}
@@ -997,11 +998,11 @@ const bellBadge=()=>{const n=unread();$$('.bellN').forEach(b=>{b.textContent=n?n
 const banner=(ttl,sub)=>{let el=$('#nbanner');if(!el){el=document.createElement('button');el.id='nbanner';el.className='nban';el.dataset.act='notif';document.body.appendChild(el)}
 el.innerHTML=`<span class="nbi">${ic('bell')}</span><span class="nbt"><b>${esc(ttl)}</b><small>${esc(sub)}</small></span>`;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(banner.h);banner.h=setTimeout(()=>el.classList.remove('on'),5000);
 try{const H=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics;if(H)H.notification({type:'SUCCESS'});else if(navigator.vibrate)navigator.vibrate([20,60,20])}catch(e){}};
-const sysNotify=async(ttl,sub,tag)=>{try{if(!('Notification' in window)||Notification.permission!=='granted')return;if(document.visibilityState==='visible')return;const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();const o={body:sub,icon:'Technical-Group-App/icon-192.png',badge:'Technical-Group-App/icon-192.png',tag,lang:S.lang,dir:S.lang=='ar'?'rtl':'ltr'};if(r&&r.showNotification)r.showNotification(ttl,o);else new Notification(ttl,o)}catch(e){}};
+const sysNotify=async(ttl,sub,tag)=>{try{if(!('Notification' in window)||Notification.permission!=='granted')return;if(document.visibilityState==='visible')return;const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();const o={body:sub,icon:'Technical-Group-App/icon-192.png',badge:'Technical-Group-App/icon-192.png',tag,data:{id:String(tag||'').replace(/^o/,'')},lang:S.lang,dir:S.lang=='ar'?'rtl':'ltr'};if(r&&r.showNotification)r.showNotification(ttl,o);else new Notification(ttl,o)}catch(e){}};
 const onStatus=(o,st)=>{const m=msg(o.type,st);if(!m)return;NT.unshift({id:o.id,no:o.no,type:o.type,st,at:Date.now(),r:false});saveN();bellBadge();banner(m[0],(S.lang=='ar'?'رقم ':'No. ')+o.no+' · '+m[1]);sysNotify(m[0],(S.lang=='ar'?'رقم ':'No. ')+o.no+' · '+m[1],'o'+o.id)};
 const subs={};let NS={};try{NS=JSON.parse(localStorage.getItem('pyr-nst')||'{}')}catch(e){}const saveNS=()=>{try{localStorage.setItem('pyr-nst',JSON.stringify(NS))}catch(e){}};
 const attach=async()=>{const d=await fbReady;if(!d)return;S.orders.filter(o=>o.id).slice(0,25).forEach(o=>{if(subs[o.id])return;if(!(o.id in NS)){NS[o.id]=o.status||0;saveNS()}subs[o.id]=d.collection('orders').doc(o.id).onSnapshot(x=>{if(!x.exists)return;const st=x.data().status;const cur=S.orders.find(y=>y.id==o.id);if(!cur)return;if(cur.status!==st){cur.status=st;save()}if(NS[o.id]===st)return;NS[o.id]=st;saveNS();onStatus(cur,st);if(view=='orders'&&!$('#ov').classList.contains('on'))$('#app').innerHTML=V.orders()},()=>{})})};
-setInterval(attach,4000);setTimeout(attach,1500);
+setInterval(()=>{if(!document.hidden)attach()},8000);setTimeout(attach,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)attach()});
 const ago=ts=>{const m=Math.round((Date.now()-ts)/60000),ar=S.lang=='ar';if(m<1)return ar?'دلوقتي':'now';if(m<60)return ar?`من ${num(m)} دقيقة`:`${m} min ago`;const h=Math.round(m/60);if(h<24)return ar?`من ${num(h)} ساعة`:`${h} h ago`;return new Date(ts).toLocaleDateString(S.lang=='ar'?'ar-EG':'en-GB',{day:'numeric',month:'short'})};
 const perm=()=>('Notification' in window)?Notification.permission:'na';
 const nsheet=()=>{const ar=S.lang=='ar';const p=perm();
@@ -1017,7 +1018,7 @@ let pushTok=null,pushTry=0;
 const pushInit=async()=>{if(pushTok)return pushTok;if(location.protocol!=='https:'||!('serviceWorker' in navigator)||perm()!=='granted'||(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()))return null;if(Date.now()-pushTry<60000)return null;pushTry=Date.now();
 const d=await fbReady;if(!d)return null;try{await loadJs(`https://www.gstatic.com/firebasejs/${FBV}/firebase-messaging-compat.js`);if(firebase.messaging.isSupported&&!(await firebase.messaging.isSupported()))return null;const reg=await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;pushTok=await firebase.messaging().getToken({serviceWorkerRegistration:reg});return pushTok}catch(e){console.warn('push',e);return null}};
 const pushSync=async()=>{const tok=await pushInit();if(!tok)return;const d=await fbReady;S.orders.filter(o=>o.id&&o.status!==3&&o.status!==-1).slice(0,25).forEach(o=>{if(PTK[o.id]===tok)return;PTK[o.id]=tok;d.collection('orders').doc(o.id).collection('tokens').doc(tok).set({at:firebase.firestore.FieldValue.serverTimestamp(),lang:S.lang}).then(()=>{try{localStorage.setItem(PT,JSON.stringify(PTK))}catch(e){}}).catch(e=>{delete PTK[o.id];console.warn('tok',e)})})};
-setInterval(pushSync,5000);setTimeout(pushSync,2500);
+setInterval(()=>{if(!document.hidden)pushSync()},15000);setTimeout(pushSync,2500);
 
 const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const isStandalone=()=>!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
@@ -1046,7 +1047,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act=nenabl
 const ADMIN_UIDS=['8mlcx2DXyPMorUCF3e3mG8XZKqP2','KFMZiQquvphRHQaDTBAQCrTfcW43'];
 const isAdminU=()=>!!(USER&&ADMIN_UIDS.includes(USER.uid));
 const admTok=async()=>{if(!isAdminU())return;const tok=await pushInit();if(!tok)return;if(localStorage.getItem('pyr-admtok')===tok+USER.uid)return;try{const d=await fbReady;await d.collection('adminTokens').doc(tok).set({uid:USER.uid,at:firebase.firestore.FieldValue.serverTimestamp(),ua:navigator.userAgent.slice(0,120)});localStorage.setItem('pyr-admtok',tok+USER.uid)}catch(e){console.warn('admtok',e)}};
-setInterval(admTok,6000);setTimeout(admTok,3000);
+setInterval(()=>{if(!document.hidden)admTok()},30000);setTimeout(admTok,3000);
 const admRow=()=>{if(!isAdminU())return '';const ar=S.lang=='ar';return `<a class="mrow admrow" href="Technical-Group-App/admin.html"><span class="mi adm">${ic('shield')}</span><span class="mt"><b>${ar?'لوحة التحكم':'Admin panel'}</b><small>${ar?'الطلبات والمنتجات والأسعار':'Orders, products and prices'}</small></span>${ic('chev')}</a>`};
 {const a4=V.account;V.account=()=>{const h=a4();return isAdminU()?h.replace('<section class="mset">','<section class="mset">'+admRow()):h}}
 const addBell=()=>{const tr=$('#top .tr');if(!tr||tr.querySelector('.bellb'))return;const cart=tr.querySelector('[data-v=cart]');const b=document.createElement('button');b.className='ib bellb';b.dataset.act='notif';b.setAttribute('aria-label',t('notif'));b.innerHTML=ic('bell')+'<span class="bellN"></span>';if(cart)tr.insertBefore(b,cart);else tr.appendChild(b);bellBadge()};

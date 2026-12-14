@@ -1,4 +1,19 @@
 // Pyramids app — offline support
+// Tapping a notification opens the app. Registered before Firebase's own handler, which
+// does nothing when a push has no link. Order pushes open that order's tracking page,
+// new-order pushes for admins open the admin panel.
+self.addEventListener('notificationclick',e=>{
+  const n=e.notification,d=n.data||{},m=d.FCM_MSG||{},md=m.data||{};
+  const link=(m.fcmOptions&&m.fcmOptions.link)||(m.notification&&m.notification.click_action)||md.link||'';
+  const id=md.id||md.orderId||d.id||'';
+  const url=new URL(link||(md.newOrder?'/Technical-Group-App/admin.html':id?'/#track/'+encodeURIComponent(id):'/#orders'),self.location.origin).href;
+  e.stopImmediatePropagation();n.close();
+  e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{
+    const c=cs.find(x=>new URL(x.url).origin===self.location.origin);
+    if(c)return(c.navigate?c.navigate(url).catch(()=>c):Promise.resolve(c)).then(w=>(w||c).focus());
+    return clients.openWindow(url);
+  }));
+});
 // Push notifications (Firebase Cloud Messaging)
 try{importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js','https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
 firebase.initializeApp({apiKey:"AIzaSyARDpOPa4qkTvUmImCs0dglYKlmywYwy34",authDomain:"technical-group-a622b.firebaseapp.com",projectId:"technical-group-a622b",messagingSenderId:"844431855738",appId:"1:844431855738:web:1748e9d3e31dd2435f2bc3"});
