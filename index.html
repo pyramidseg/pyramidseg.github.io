@@ -264,6 +264,7 @@ nav.tabs button[aria-current=page]::before{content:"";position:absolute;top:-6px
 .dhero svg{width:78%;height:auto}
 .dhero img.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .dtop{position:absolute;top:calc(12px + env(safe-area-inset-top));inset-inline:16px;display:flex;justify-content:space-between;z-index:2}
+.dtop .dact{display:flex;gap:8px}
 .dtop .x,.dtop .fav{position:static;width:44px;height:44px;border:0;background:color-mix(in srgb,var(--card) 78%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .dbody{padding:18px 16px;display:flex;flex-direction:column;gap:14px;background:var(--bg);border-radius:24px 24px 0 0;margin-top:-20px;position:relative;z-index:1}
 .dbody h2{font-size:21px;font-weight:700;line-height:1.35}
@@ -761,6 +762,9 @@ check:'<path d="m5 12 5 5 9-10"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<p
 trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
 fire:'<path d="M12 22a7 7 0 0 0 7-7c0-4-3-6-4-9-1 3-3 4-3 4s0-3-2-6c-1 4-5 6-5 11a7 7 0 0 0 7 7z"/>'
 };
+I.share='<path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>';
+// #p/<id> opens that product over the shop page (shared product links).
+const openPending=()=>{if(!pendingP)return false;const id=pendingP;if(!find(id))return false;pendingP='';if(view!='shop'){view='shop';render()}try{history.replaceState(null,'','#shop')}catch(e){}detail(id);return true};
 const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
 
 let gid=0;
@@ -908,8 +912,8 @@ V.orders=()=>S.orders.length?`<div style="height:6px"></div>${S.orders.map(o=>{c
 
 // ===== Order tracking page (#track/<orderId>) =====
 // Works on any phone and without signing in: the order id in the link is the key.
-Object.assign(T.ar,{trackT:'تتبع الطلب',trackD:'تفاصيل الطلب والتتبع',trackShare:'ابعت لينك التتبع',trackNF:'مش لاقيين الطلب ده',trackNFS:'اتأكد من اللينك، أو كلّمنا وهنساعدك',trackLoad:'جاري التحميل...',trackCopied:'اتنسخ لينك التتبع',trackItems:'المنتجات',trackSvc:'الخدمة',trackWhen:'الميعاد',trackPlaced:'اتعمل',trackLive:'الحالة بتتحدث لوحدها أول ما تتغير'});
-Object.assign(T.en,{trackT:'Track order',trackD:'Order details & tracking',trackShare:'Share tracking link',trackNF:"We couldn't find this order",trackNFS:'Check the link, or contact us and we will help',trackLoad:'Loading...',trackCopied:'Tracking link copied',trackItems:'Items',trackSvc:'Service',trackWhen:'Appointment',trackPlaced:'Placed',trackLive:'The status updates by itself as soon as it changes'});
+Object.assign(T.ar,{pShare:'شارك المنتج',pCopied:'اتنسخ لينك المنتج',pNF:'المنتج ده مش متاح دلوقتي',trackT:'تتبع الطلب',trackD:'تفاصيل الطلب والتتبع',trackShare:'ابعت لينك التتبع',trackNF:'مش لاقيين الطلب ده',trackNFS:'اتأكد من اللينك، أو كلّمنا وهنساعدك',trackLoad:'جاري التحميل...',trackCopied:'اتنسخ لينك التتبع',trackItems:'المنتجات',trackSvc:'الخدمة',trackWhen:'الميعاد',trackPlaced:'اتعمل',trackLive:'الحالة بتتحدث لوحدها أول ما تتغير'});
+Object.assign(T.en,{pShare:'Share product',pCopied:'Product link copied',pNF:'This product is no longer available',trackT:'Track order',trackD:'Order details & tracking',trackShare:'Share tracking link',trackNF:"We couldn't find this order",trackNFS:'Check the link, or contact us and we will help',trackLoad:'Loading...',trackCopied:'Tracking link copied',trackItems:'Items',trackSvc:'Service',trackWhen:'Appointment',trackPlaced:'Placed',trackLive:'The status updates by itself as soon as it changes'});
 let TR=null,trUnsub=null;
 const stopTrack=()=>{if(trUnsub){trUnsub();trUnsub=null}TR=null};
 const trPaint=id=>{if(view=='track'&&trackId==id&&!$('#ov').classList.contains('on'))$('#app').innerHTML=V.track()};
@@ -934,7 +938,8 @@ V.track=()=>{
   :items+`${o.inst?`<div class="srow"><span>${t('instFee')}</span><b>${money(o.inst)}</b></div>`:''}<div class="srow"><span>${t('delivery')}</span><b>${o.del?money(o.del):t('free')}</b></div><div class="srow tot"><span>${t('total')}</span><span>${money(o.tot)}</span></div>`}</section>
 <button class="btn ghost full" style="margin-top:12px" data-act="tshare" data-v="${esc(TR.id)}">${t('trackShare')}</button>${contactHTML()}`;
 };
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act=track],[data-act=tshare]');if(!b)return;const id=b.dataset.v;if(!id)return;
+document.addEventListener('click',e=>{const ps=e.target.closest('[data-act=pshare]');if(ps){const p=find(ps.dataset.id);if(!p)return;const url=location.origin+location.pathname+'#p/'+encodeURIComponent(p.id),title=p[S.lang],text=title+' — '+money(p.price);if(navigator.share)navigator.share({title,text,url}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>toast(t('pCopied'))).catch(()=>toast(url));else toast(url);return}
+  const b=e.target.closest('[data-act=track],[data-act=tshare]');if(!b)return;const id=b.dataset.v;if(!id)return;
   if(b.dataset.act=='track'){go('track/'+id);return}
   const url=location.origin+location.pathname+'#track/'+encodeURIComponent(id);
   if(navigator.share)navigator.share({title:t('trackT'),url}).catch(()=>{});
@@ -943,8 +948,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act=track]
 
 const views=['home','shop','services','parts','orders','cart'];
 // #track/<orderId> opens the tracking page for one order.
-let trackId='';
-const routeOf=h=>{h=h||'home';if(h.startsWith('track/')&&h.length>6){trackId=decodeURIComponent(h.slice(6));return 'track'}return views.includes(h)?h:null};
+let trackId='',pendingP='';
+const routeOf=h=>{h=h||'home';if(h.startsWith('p/')&&h.length>2){pendingP=decodeURIComponent(h.slice(2));return 'shop'}if(h.startsWith('track/')&&h.length>6){trackId=decodeURIComponent(h.slice(6));return 'track'}return views.includes(h)?h:null};
 const render=()=>{
   document.documentElement.lang=S.lang;document.documentElement.dir=S.lang=='ar'?'rtl':'ltr';
   if(view!='track')stopTrack();
@@ -1015,7 +1020,7 @@ const sheetHead=title=>`<div class="grab"></div><div class="shd"><h2>${title}</h
 const detail=id=>{
   const p=find(id);sheetQ=1;const isAC=!!p.b,ar=S.lang=='ar';
   const off=p.old?p.old-p.price:0;
-  open(`<div class="dhero">${pic(p,'hero')}<div class="dtop"><button class="x" data-act="close" aria-label="${t('close')}">${ic('back','flip')}</button><button class="fav ${isFav(p.id)?'on':''}" data-act="fav" data-id="${p.id}" aria-label="${t('favs')}">${ic('heart')}</button></div></div>
+  open(`<div class="dhero">${pic(p,'hero')}<div class="dtop"><button class="x" data-act="close" aria-label="${t('close')}">${ic('back','flip')}</button><div class="dact"><button class="x" data-act="pshare" data-id="${esc(p.id)}" aria-label="${t('pShare')}">${ic('share')}</button><button class="fav ${isFav(p.id)?'on':''}" data-act="fav" data-id="${p.id}" aria-label="${t('favs')}">${ic('heart')}</button></div></div></div>
   <div class="dbody">
    <span class="bchip">${isAC?esc(p.b):(ar?'قطع غيار':'Spare part')}</span>
    <h2>${esc(p[S.lang])}</h2>
@@ -1135,7 +1140,7 @@ document.addEventListener('submit',e=>{
      .catch(()=>{$('#cErr').textContent=t('netErr');btn.disabled=false;btn.textContent=lbl});
   }
 });
-window.addEventListener('hashchange',()=>{const r=routeOf(location.hash.slice(1));if(r&&(r!=view||r=='track')){view=r;sheetH=false;hideSheet();render();window.scrollTo(0,0)}});
+window.addEventListener('hashchange',()=>{const r=routeOf(location.hash.slice(1));if(r&&(r!=view||r=='track')){view=r;sheetH=false;hideSheet();render();window.scrollTo(0,0)}if(pendingP&&!openPending()){pendingP='';try{history.replaceState(null,'','#shop')}catch(e){}toast(t('pNF'),'x')}});
 window.addEventListener('resize',()=>{const tp=$('#top');if(tp)document.documentElement.style.setProperty('--th',tp.offsetHeight-2+'px')});
 // ===== Customer accounts =====
 let auth=null,USER=null,PROF={},AM='in';
@@ -1322,7 +1327,8 @@ new MutationObserver(()=>{if(!busy){busy=true;requestAnimationFrame(mark)}}).obs
 view=routeOf(location.hash.slice(1))||'home';
 cachedCatalog();
 render();
-loadCatalog();
+openPending();
+loadCatalog().then(()=>{if(pendingP&&!openPending()){pendingP='';toast(t('pNF'),'x')}});
 // Hide the splash as soon as the first screen is drawn instead of after a fixed delay.
 setTimeout(()=>{$('#splash').classList.add('gone');document.dispatchEvent(new Event('pyr:ready'))},60);
 }
