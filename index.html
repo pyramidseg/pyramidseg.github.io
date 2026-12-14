@@ -17,7 +17,10 @@
 <meta name="claude:search" content="Shopping app for Pyramids (بيراميدز), a refrigeration and air-conditioning spare parts company in Egypt. Customers browse ACs and parts on a light, photo-led store layout with round category icons, add installation, check out, book a technician on a date strip and track orders. Arabic and English, navy and red brand colours.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Montserrat:wght@600;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://www.gstatic.com">
+<link rel="preconnect" href="https://firestore.googleapis.com">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Montserrat:wght@600;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Montserrat:wght@600;800&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{color-scheme:light;--bg:light-dark(#F5F6F8,#0B0F17);--card:light-dark(#fff,#141A24);--soft:light-dark(#F1F3F6,#1B2230);--ink:light-dark(#111827,#F3F4F6);--mut:light-dark(#6B7280,#9CA3AF);--line:light-dark(#EAECEF,#242C39);--pri:light-dark(#1B4B8F,#6E9BEA);--tint:light-dark(#EAF0FA,#172338);--acc:#D7262E;--ok:#15803D;--sh:0 1px 2px light-dark(#1018280a,#0000),0 6px 18px light-dark(#1018280d,#0006);--nav:70px}
 :root[data-theme=light]{color-scheme:light}
@@ -37,7 +40,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.25}
 <body>
 
 <style>
-#splash{position:fixed;inset:0;z-index:100;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .4s,visibility .4s;font-family:Montserrat,sans-serif;text-align:center;animation:fade .6s ease-out}
+#splash{position:fixed;inset:0;z-index:100;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .24s,visibility .24s;font-family:Montserrat,sans-serif;text-align:center;animation:fade .6s ease-out}
 #splash.gone{opacity:0;visibility:hidden}
 #splash svg{width:150px;height:auto}#splash b{display:block;font-size:40px;font-weight:800;letter-spacing:.06em;color:#1B4B8F;line-height:1}#splash small{display:block;margin-top:8px;font-size:11px;font-weight:600;letter-spacing:.18em;color:#D7262E}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}}
@@ -418,14 +421,26 @@ const loadJs=src=>new Promise((ok,no)=>{const s=document.createElement('script')
 const fbReady=(async()=>{try{await loadJs(`https://www.gstatic.com/firebasejs/${FBV}/firebase-app-compat.js`);await loadJs(`https://www.gstatic.com/firebasejs/${FBV}/firebase-firestore-compat.js`);firebase.initializeApp(FB_CONFIG);db=firebase.firestore();return db}catch(e){console.warn('firebase',e);return null}})();
 const STOCK=Object.fromEntries([...P,...R].filter(x=>x.img).map(x=>[x.id,x.img]));
 const norm=p=>({...p,img:p.img||STOCK[p.id]||'',price:+p.price||0,old:+p.old||0,r:+p.r||4.5,n:+p.n||0,c:p.c||'#174583',k:p.k||'remote',w:+p.w||1,hp:p.cat=='part'?0:(+p.hp||0)});
+// The catalogue is cached on the phone so the next visit shows the real products and
+// prices straight away; Firestore then refreshes it in the background.
+const CATK='pyr-cat';
+const applyCatalog=c=>{
+  if(Array.isArray(c.prods)&&c.prods.length){const all=c.prods.map(norm).filter(p=>!p.hidden).sort((a,b)=>(a.order||0)-(b.order||0));P.length=0;R.length=0;all.forEach(p=>(p.cat=='part'?R:P).push(p))}
+  Object.entries(c.svcs||{}).forEach(([id,o])=>{const v=SV.find(s=>s.id==id);if(v)Object.assign(v,{price:+o.price||v.price,ar:o.ar||v.ar,en:o.en||v.en})});
+  if(Array.isArray(c.slides)&&c.slides.length>=3){const L=c.slides.slice(0,3);T.ar.pr=L.map(s=>[s.arT,s.arS,s.arB]);T.en.pr=L.map(s=>[s.enT||s.arT,s.enS||s.arS,s.enB||s.arB]);L.forEach((s,i)=>{if(s.img)PH[i]=s.img;if(s.go)PA[i]=s.go})}
+};
+const cachedCatalog=()=>{try{const c=JSON.parse(localStorage.getItem(CATK)||'null');if(c&&c.v===1){applyCatalog(c);return true}}catch(e){}return false};
 const loadCatalog=async()=>{
   const d=await fbReady;if(!d)return;
   try{
     const [ps,ss]=await Promise.all([d.collection('products').get(),d.collection('services').get()]);
-    if(!ps.empty){const all=ps.docs.map(x=>norm({id:x.id,...x.data()})).filter(p=>!p.hidden).sort((a,b)=>(a.order||0)-(b.order||0));P.length=0;R.length=0;all.forEach(p=>(p.cat=='part'?R:P).push(p))}
-    ss.docs.forEach(x=>{const v=SV.find(s=>s.id==x.id);if(v){const o=x.data();Object.assign(v,{price:+o.price||v.price,ar:o.ar||v.ar,en:o.en||v.en})}});
-    try{const pd=await d.collection('settings').doc('promos').get();if(pd.exists&&Array.isArray(pd.data().slides)&&pd.data().slides.length>=3){const L=pd.data().slides.slice(0,3);T.ar.pr=L.map(s=>[s.arT,s.arS,s.arB]);T.en.pr=L.map(s=>[s.enT||s.arT,s.enS||s.arS,s.enB||s.arB]);L.forEach((s,i)=>{if(s.img)PH[i]=s.img;if(s.go)PA[i]=s.go})}}catch(e){}
-    if(!$('#ov').classList.contains('on'))render();
+    const c={v:1,at:Date.now(),prods:ps.docs.map(x=>({id:x.id,...x.data()})),svcs:Object.fromEntries(ss.docs.map(x=>[x.id,x.data()])),slides:null};
+    try{const pd=await d.collection('settings').doc('promos').get();if(pd.exists&&Array.isArray(pd.data().slides))c.slides=pd.data().slides}catch(e){}
+    const was=localStorage.getItem(CATK)||'',now=JSON.stringify(c);
+    applyCatalog(c);
+    try{localStorage.setItem(CATK,now)}catch(e){try{localStorage.removeItem(CATK)}catch(_){}}
+    // Only redraw when something actually changed (ignoring the timestamp).
+    if(was.replace(/"at":\d+,/,'')!==now.replace(/"at":\d+,/,'')&&!$('#ov').classList.contains('on'))render();
   }catch(e){console.warn('catalog',e)}
 };
 const submitOrder=async o=>{
@@ -958,13 +973,15 @@ new MutationObserver(()=>{if(!busy){busy=true;requestAnimationFrame(mark)}}).obs
 new MutationObserver(()=>{if(!busy){busy=true;requestAnimationFrame(mark)}}).observe(document.getElementById('ov')||document.body,{childList:true,subtree:true});}
 
 view=views.includes(location.hash.slice(1))?location.hash.slice(1):'home';
+cachedCatalog();
 render();
 loadCatalog();
-setTimeout(()=>$('#splash').classList.add('gone'),900);
+// Hide the splash as soon as the first screen is drawn instead of after a fixed delay.
+setTimeout(()=>{$('#splash').classList.add('gone');document.dispatchEvent(new Event('pyr:ready'))},60);
 }
 </script>
 <script>document.addEventListener('click',e=>{const b=e.target.closest('[data-act=theme]');if(!b)return;e.stopImmediatePropagation();const d=document.documentElement,dk=d.dataset.theme!=='dark';if(dk)d.dataset.theme='dark';else delete d.dataset.theme;document.querySelector('meta[name=theme-color]').content=dk?'#0B0F17':'#ffffff';try{localStorage.setItem('pyr-theme',dk?'dark':'light')}catch(_){}},true);if(document.documentElement.dataset.theme==='dark')document.querySelector('meta[name=theme-color]').content='#0B0F17';</script>
-<script>{const A=()=>{const a=document.getElementById('app');if(!a)return;a.classList.remove('anim');void a.offsetWidth;a.classList.add('anim');clearTimeout(A.t);A.t=setTimeout(()=>a.classList.remove('anim'),1100)};addEventListener('hashchange',A);setTimeout(A,2300)}</script>
+<script>{const A=()=>{const a=document.getElementById('app');if(!a)return;a.classList.remove('anim');void a.offsetWidth;a.classList.add('anim');clearTimeout(A.t);A.t=setTimeout(()=>a.classList.remove('anim'),1100)};addEventListener('hashchange',A);document.addEventListener('pyr:ready',A,{once:true})}</script>
 <style id="tabind">
 .tabind{position:absolute;left:0;top:0;border-radius:28px;background:var(--act);border:1px solid var(--glb);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 6px 16px -6px rgba(27,75,143,.45);pointer-events:none;opacity:0;transition:transform .55s cubic-bezier(.3,1.22,.45,1),width .45s cubic-bezier(.3,1.15,.45,1),height .3s,opacity .2s}
 .tabind.jelly{animation:jelly .6s cubic-bezier(.3,1.2,.4,1)}
@@ -1006,7 +1023,7 @@ nav.addEventListener('pointerup',end);nav.addEventListener('pointercancel',end);
 try{P.SplashScreen&&P.SplashScreen.hide()}catch(e){}
 document.addEventListener('click',e=>{const a=e.target.closest('a[target=_blank][href^="privacy"]');if(a){e.preventDefault();location.href=a.getAttribute('href');return}const b=e.target.closest('[data-act=quick],[data-act=dadd],[data-act=fav],[data-act=checkout]');if(b)try{P.Haptics&&P.Haptics.impact({style:'MEDIUM'})}catch(_){}},true);
 try{P.App&&P.App.addListener('backButton',()=>{if(document.querySelector('.ov.on')){const c=document.querySelector('#sheet [data-act=close]');c&&c.click()}else if(location.hash&&location.hash!=='#home')history.back();else P.App.exitApp()})}catch(e){}}}</script>
-<script>setTimeout(()=>{const s=document.getElementById('splash');if(s)s.classList.add('gone')},2500)</script>
+<script>setTimeout(()=>{const s=document.getElementById('splash');if(s)s.classList.add('gone')},1500)</script>
 <style id="minimal">
 /* ===== Minimal ===== */
 :root{--grad:linear-gradient(180deg,#EEF3FA 0%,#F6F7F9 320px)}
@@ -1181,6 +1198,12 @@ html body [data-act=asign]{background:#000!important;color:#fff!important;border
 <style id="admin-in-app">
 .admrow{text-decoration:none}
 .mi.adm{background:linear-gradient(135deg,#1B4B8F,#0F2545)!important;color:#fff!important}
+</style>
+<style id="perf">
+/* Cards that sit on the plain background don't need a live blur: blurring a solid colour
+   looks the same but costs a lot while scrolling. Floating layers (tab bar, top bar,
+   sheets, buttons over photos) keep their glass. */
+html body :is(.pc,.card,.mset,.svcs,.oc,.spec,.ci,.empty,.vt,.day,.pm,.chip,.fbtn,.sel,.stp,.rm,.mlg,.more,.fbar2 .sel,.btn.ghost,.btn.gbtn){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 </style>
 <style id="stock">
 .pimg{position:relative}
