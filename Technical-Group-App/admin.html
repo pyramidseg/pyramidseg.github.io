@@ -81,6 +81,7 @@ header h1 svg{width:34px;height:34px}
   <button data-tab="products">المنتجات</button>
   <button data-tab="services">الخدمات</button>
   <button data-tab="promos">العروض</button>
+  <button data-tab="contact">التواصل</button>
 </nav>
 
 <style>
@@ -118,6 +119,7 @@ header h1 svg{width:34px;height:34px}
 @keyframes fl{0%{box-shadow:0 0 0 0 #D7262E88}100%{box-shadow:0 0 0 14px #D7262E00}}
 </style>
 <main class="wrap" id="pOrders">
+  <div style="margin-top:14px"><button class="btn sm ghost" id="notifBtn" type="button">🔔 تفعيل صوت وإشعار الطلبات الجديدة</button></div>
   <div class="stats" id="stats"></div>
   <div class="bar" id="fStatus"></div>
   <div class="bar" id="fType" style="margin-top:6px"></div>
@@ -147,6 +149,18 @@ header h1 svg{width:34px;height:34px}
   <div class="ptop"><h2>عروض الصفحة الرئيسية</h2></div>
   <p style="color:var(--mut);margin:0 0 12px">دي البانرات اللي بتتقلب في أول الأبلكيشن. غيّر الكلام أو الصورة ودوس حفظ، والتغيير هيظهر للعملاء على طول.</p>
   <div class="sv" id="prlist"></div>
+</main>
+<main class="wrap hide" id="pContact">
+  <div class="ptop"><h2>بيانات التواصل</h2></div>
+  <p style="color:var(--mut);margin:0 0 12px">الأرقام دي بتظهر للعملاء في الأبلكيشن كزرار اتصال وواتساب. سيب أي خانة فاضية لو مش عايزها تظهر.</p>
+  <form class="card" id="cform" novalidate>
+   <label class="fld"><span>رقم الاتصال</span><input class="in" name="phone" type="tel" dir="ltr" placeholder="01xxxxxxxxx"></label>
+   <label class="fld"><span>رقم الواتساب (لو مختلف عن رقم الاتصال)</span><input class="in" name="wa" type="tel" dir="ltr" placeholder="01xxxxxxxxx"></label>
+   <label class="fld"><span>الإيميل</span><input class="in" name="email" type="email" dir="ltr"></label>
+   <label class="fld"><span>مواعيد العمل (عربي)</span><input class="in" name="hours" placeholder="يومياً من 10 الصبح لـ 10 بالليل"></label>
+   <label class="fld"><span>مواعيد العمل (إنجليزي)</span><input class="in" name="hoursEn" dir="ltr" placeholder="Daily 10am to 10pm"></label>
+   <button class="btn sm acc" style="margin-top:10px;width:100%">حفظ</button>
+  </form>
 </main>
 <main class="wrap hide" id="pServices">
   <div class="ptop"><h2>أسعار الخدمات</h2></div>
@@ -251,7 +265,7 @@ const watchOrders=()=>{
     orders=snap.docs.map(d=>({id:d.id,...d.data()}));
     orders.forEach(o=>seen.add(o.id));
     renderStats();renderOrders(fresh);
-    if(fresh.length){toast(`وصل ${num(fresh.length)} طلب جديد`);try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}
+    if(fresh.length){notifyNew(fresh.length);toast(`وصل ${num(fresh.length)} طلب جديد`);try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}
     firstSnap=false;
   },e=>{$('#olist').innerHTML=`<div class="empty">مفيش صلاحية أو في مشكلة في الاتصال<br><small>${esc(e.code||e.message)}</small></div>`}));
 };
@@ -350,10 +364,17 @@ const renderServices=()=>{
 };
 const watchServices=()=>{unsub.push(db.collection('services').onSnapshot(s=>{services={};s.docs.forEach(d=>services[d.id]=d.data());if(!$('#svlist').contains(document.activeElement))renderServices()}))};
 
+// ===== Contact & alerts =====
+const watchContact=()=>{db.collection('settings').doc('contact').get().then(d=>{const c=d.exists?d.data():{};const f=$('#cform');['phone','wa','email','hours','hoursEn'].forEach(k=>f[k].value=c[k]||'')}).catch(()=>{})};
+let AC=null;const beep=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();[0,.28].forEach(d=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;o.connect(g);g.connect(AC.destination);const t0=AC.currentTime+d;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.3,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+.2);o.start(t0);o.stop(t0+.22)})}catch(e){}};
+const T0=document.title;addEventListener('focus',()=>document.title=T0);
+const notifyNew=n=>{beep();if(!document.hasFocus())document.title=`(${n}) طلب جديد · ${T0}`;try{if(window.Notification&&Notification.permission=='granted')new Notification('بيراميدز: طلب جديد',{body:`وصل ${n} طلب جديد`,icon:'icon-192.png'})}catch(e){}};
+const notifLabel=()=>{const b=$('#notifBtn');if(b&&window.Notification&&Notification.permission=='granted')b.textContent='✓ التنبيهات شغالة'};
+
 // ===== Events =====
 document.addEventListener('click',e=>{
   const t=e.target.closest('button,[data-close]');if(!t)return;
-  if(t.dataset.tab){$$('#tabs button').forEach(b=>b.setAttribute('aria-current',b===t?'page':'false'));['orders','products','services','promos'].forEach(k=>$('#p'+k[0].toUpperCase()+k.slice(1)).classList.toggle('hide',k!=t.dataset.tab));window.scrollTo(0,0)}
+  if(t.dataset.tab){$$('#tabs button').forEach(b=>b.setAttribute('aria-current',b===t?'page':'false'));['orders','products','services','promos','contact'].forEach(k=>$('#p'+k[0].toUpperCase()+k.slice(1)).classList.toggle('hide',k!=t.dataset.tab));window.scrollTo(0,0)}
   else if(t.dataset.f){F[t.dataset.f]=t.dataset.v;renderFilters();renderOrders()}
   else if(t.dataset.st!==undefined&&t.dataset.id)setStatus(t.dataset.id,+t.dataset.st);
   else if(t.dataset.cancel){open(`<div class="shd"><h2>إلغاء الطلب؟</h2><button class="x" data-close>×</button></div><p style="color:var(--mut);margin-bottom:14px">العميل هيشوف إن الطلب اتلغى. تقدر ترجعه بعدين.</p><button class="btn red" style="width:100%" data-confirm-cancel="${esc(t.dataset.cancel)}">أيوه، إلغي الطلب</button>`)}
@@ -366,6 +387,7 @@ document.addEventListener('click',e=>{
   else if(t.id=='eNoImg'){editImg=null;$('#eTh').innerHTML=ico($('#eCat').value=='part'?'part':'ac');t.remove()}
   else if(t.dataset.del){open(`<div class="shd"><h2>حذف المنتج؟</h2><button class="x" data-close>×</button></div><p style="color:var(--mut);margin-bottom:14px">المنتج هيتشال من الأبلكيشن ومش هيرجع. لو عايز توقفه مؤقتاً استخدم "إخفاء" بدل الحذف.</p><button class="btn red" style="width:100%" data-confirm-del="${esc(t.dataset.del)}">أيوه، احذف</button>`)}
   else if(t.dataset.confirmDel){db.collection('products').doc(t.dataset.confirmDel).delete().then(()=>{close();toast('اتحذف')}).catch(e=>toast('محصلش حذف'))}
+  else if(t.id=='notifBtn'){beep();if(window.Notification&&Notification.permission!='granted')Notification.requestPermission().then(notifLabel);else notifLabel();toast('التنبيهات اتفعلت')}
   else if(t.id=='logout'){auth.signOut()}
 });
 $('#ov').addEventListener('click',e=>{if(e.target.id=='ov')close()});
@@ -389,6 +411,7 @@ document.addEventListener('submit',async e=>{
     L[i]={arT:g('arT'),arS:g('arS'),arB:g('arB'),enT:g('enT')||g('arT'),enS:g('enS')||g('arS'),enB:g('enB')||g('arB'),img:g('img')||L[i].img,go:f.go.value};
     try{await db.collection('settings').doc('promos').set({slides:L});toast('اتحفظ البانر')}catch(err){toast('محصلش حفظ')}
   }
+  else if(f.id=='cform'){const d={};['phone','wa','email','hours','hoursEn'].forEach(k=>d[k]=f[k].value.trim());try{await db.collection('settings').doc('contact').set(d);toast('اتحفظت بيانات التواصل')}catch(err){toast('محصلش حفظ')}}
   else if(f.id=='pform')saveP(f);
   else if(f.dataset.sv){
     const d={ar:f.ar.value.trim(),en:f.en.value.trim(),price:+f.price.value};
@@ -408,7 +431,7 @@ document.addEventListener('submit',async e=>{
   auth.onAuthStateChanged(u=>{
     unsub.forEach(f=>f());unsub=[];firstSnap=true;seen=new Set();
     $('#login').classList.toggle('hide',!!u);$('#main').classList.toggle('hide',!u);
-    if(u){watchOrders();watchProducts();watchServices();renderServices();watchPromos();renderPromos()}
+    if(u){watchOrders();watchProducts();watchServices();renderServices();watchPromos();renderPromos();watchContact();notifLabel()}
   });
 })();
 }
