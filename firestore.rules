@@ -19,6 +19,7 @@ service cloud.firestore {
       return request.auth != null
         && request.auth.uid in ['8mlcx2DXyPMorUCF3e3mG8XZKqP2', 'KFMZiQquvphRHQaDTBAQCrTfcW43'];
     }
+    // Sizes are counted in bytes: an Arabic letter is 2 bytes, so limits are roughly twice the characters.
     function str(v, max) {
       return v is string && v.size() <= max;
     }
@@ -34,7 +35,7 @@ service cloud.firestore {
       return items.size() <= i || (
         items[i].keys().hasOnly(['id', 'name', 'price', 'q', 'inst', 'instPrice'])
         && items[i].id is string
-        && str(items[i].name, 160)
+        && str(items[i].name, 400)
         && items[i].q is int && items[i].q >= 1 && items[i].q <= 10
         && items[i].inst is bool
         && prod(items[i].id).get('hidden', false) != true
@@ -80,7 +81,7 @@ service cloud.firestore {
                                'status', 'createdAt'])
         && d.svc in ['install', 'maint', 'clean', 'gas']
         && d.units is int && d.units >= 1 && d.units <= 10
-        && str(d.svcName, 80) && str(d.date, 10) && str(d.slot, 40) && str(d.notes, 500)
+        && str(d.svcName, 200) && str(d.date, 10) && str(d.slot, 80) && (!('notes' in d) || str(d.notes, 2000))
         // If the service price was never saved from the admin panel, the app uses its
         // built-in price and there is nothing to compare against.
         && (!exists(svc) || d.tot == get(svc).data.price * d.units);
@@ -91,7 +92,7 @@ service cloud.firestore {
         && d.createdAt == request.time
         && d.type in ['o', 'b']
         && (!('uid' in d) || (request.auth != null && d.uid == request.auth.uid))
-        && str(d.no, 20) && str(d.name, 80) && str(d.area, 40) && str(d.addr, 300)
+        && str(d.no, 20) && str(d.name, 300) && d.name.size() > 0 && str(d.area, 80) && str(d.addr, 1200)
         && d.phone is string && d.phone.matches('^01[0-9]{9}$')
         && (!('lang' in d) || d.lang in ['ar', 'en'])
         && d.tot is number && d.tot >= 0
@@ -122,15 +123,18 @@ service cloud.firestore {
 
       // Push tokens a customer attaches to their order.
       match /tokens/{tok} {
-        allow create, update: if request.resource.data.keys().hasOnly(['at', 'lang'])
-          && tok.size() <= 400;
+        allow create, update: if tok.size() > 20 && tok.size() < 400
+          && request.resource.data.keys().hasOnly(['at', 'lang'])
+          && request.resource.data.at == request.time
+          && exists(/databases/$(database)/documents/orders/$(id));
         allow read, delete: if isAdmin();
       }
     }
 
     // ----- customers -----
     match /users/{uid} {
-      allow read, delete: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['name', 'phone', 'area', 'addr', 'email']);
     }
