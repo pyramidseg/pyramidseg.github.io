@@ -14,6 +14,21 @@
 <link rel="icon" type="image/png" href="Technical-Group-App/icon-192.png">
 <link rel="manifest" href="Technical-Group-App/manifest.json">
 <title>بيراميدز | قطع غيار تبريد وتكييف</title>
+<meta name="description" content="بيراميدز: تكييفات وقطع غيار تبريد وتكييف في مصر. اشتري تكييفك مع التركيب، واحجز فني صيانة أو غسيل أو شحن فريون، وتابع طلبك أونلاين. الدفع كاش عند الاستلام.">
+<link rel="canonical" href="https://pyramidseg.web.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="بيراميدز Pyramids">
+<meta property="og:title" content="بيراميدز | تكييفات وقطع غيار تبريد وتكييف">
+<meta property="og:description" content="اشتري تكييفك مع التركيب، واحجز فني صيانة أو غسيل أو شحن فريون. Buy ACs and spare parts, and book AC installation and maintenance in Egypt.">
+<meta property="og:url" content="https://pyramidseg.web.app/">
+<meta property="og:image" content="https://pyramidseg.web.app/Technical-Group-App/icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="شعار بيراميدز Pyramids logo">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Store","name":"بيراميدز Pyramids","alternateName":"Pyramids Refrigeration & AC Spare Parts","description":"Air conditioners and refrigeration & AC spare parts in Egypt, with installation, maintenance, cleaning and gas refill bookings.","url":"https://pyramidseg.web.app/","logo":"https://pyramidseg.web.app/Technical-Group-App/icon-512.png","image":"https://pyramidseg.web.app/Technical-Group-App/icon-512.png","areaServed":{"@type":"Country","name":"Egypt"},"currenciesAccepted":"EGP","paymentAccepted":"Cash"}</script>
 <meta name="claude:search" content="Shopping app for Pyramids (بيراميدز), a refrigeration and air-conditioning spare parts company in Egypt. Customers browse ACs and parts on a light, photo-led store layout with round category icons, add installation, check out, book a technician on a date strip and track orders. Arabic and English, navy and red brand colours.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -66,6 +81,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.25}
 .sbox input{flex:1;border:0;outline:0;background:none;color:var(--ink);font-size:15px;height:100%}
 .sbox .go{height:50px;padding:0 18px;border:0;border-radius:16px;background:var(--pri);color:#fff;font-weight:600;font-size:15px}
 </style>
+<noscript><style>#splash{display:none}</style><div style="max-width:520px;margin:40px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif"><h1>بيراميدز | قطع غيار تبريد وتكييف</h1><p>تكييفات وقطع غيار تبريد وتكييف في مصر، مع تركيب وصيانة وغسيل وشحن فريون. الأبلكيشن محتاج JavaScript يكون شغّال.</p><p lang="en" dir="ltr">Pyramids: air conditioners and refrigeration &amp; AC spare parts in Egypt, with installation and maintenance. Please turn on JavaScript to use the store.</p><p><a href="privacy.html">سياسة الخصوصية والشروط · Privacy policy &amp; terms</a></p></div></noscript>
 <div class="app">
 <header class="top" id="top"></header>
 
@@ -632,6 +648,9 @@ V.orders=()=>S.orders.length?`<div style="height:6px"></div>${S.orders.map(o=>{c
 const views=['home','shop','services','parts','orders','cart'];
 const render=()=>{
   document.documentElement.lang=S.lang;document.documentElement.dir=S.lang=='ar'?'rtl':'ltr';
+  {const ar=S.lang=='ar',base=ar?'بيراميدز | قطع غيار تبريد وتكييف':'Pyramids | AC & Refrigeration Spare Parts',pg={shop:t('shop'),services:t('svcT'),parts:t('parts'),orders:t('orders'),cart:t('cart'),account:t('acct')}[view];
+   document.title=pg?pg+' · '+base:base;
+   const md=document.querySelector('meta[name=description]');if(md)md.content=ar?'بيراميدز: تكييفات وقطع غيار تبريد وتكييف في مصر. اشتري تكييفك مع التركيب، واحجز فني صيانة أو غسيل أو شحن فريون، وتابع طلبك أونلاين. الدفع كاش عند الاستلام.':'Pyramids: air conditioners and refrigeration & AC spare parts in Egypt. Buy your AC with installation, book a technician for maintenance, cleaning or gas refill, and track your order online. Cash on delivery.'}
   $('#top').innerHTML=top();
   $('#app').innerHTML=V[view]();
   const tabs=[['home','home'],['shop','ac'],['services','wrench'],['orders','orders'],['account','user']];
