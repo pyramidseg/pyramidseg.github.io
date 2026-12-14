@@ -1029,5 +1029,19 @@ document.addEventListener('touchend',rel,{passive:true});document.addEventListen
 .ffoot{position:sticky;bottom:0;display:flex;gap:10px;margin-top:22px;padding:12px 0 calc(6px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--card) 30%)}
 .ffoot .btn{flex:1}.ffoot .btn.ghost{flex:.6}
 </style>
+<style id="glassbtn">
+/* ===== Liquid Glass on every button ===== */
+:root{--gclear:rgba(255,255,255,.55);--grim:inset 0 0 0 .5px rgba(255,255,255,.9),inset 1.5px 1.5px 1px -1px rgba(255,255,255,1),inset -1px -1px 1px -1px rgba(255,255,255,.6),inset 0 -6px 12px -8px rgba(27,75,143,.12);--gdrop:0 6px 16px -8px rgba(16,24,40,.22),0 1px 2px rgba(16,24,40,.06);--gtint:rgba(27,75,143,.86);--gtrim:inset 0 0 0 .5px rgba(255,255,255,.45),inset 1.5px 1.5px 1px -1px rgba(255,255,255,.75),inset -1px -1px 1px -1px rgba(255,255,255,.3),inset 0 8px 14px -10px rgba(255,255,255,.55)}
+:root[data-theme=dark]{--gclear:rgba(255,255,255,.07);--grim:inset 0 0 0 .5px rgba(255,255,255,.2),inset 1.5px 1.5px 1px -1px rgba(255,255,255,.38),inset -1px -1px 1px -1px rgba(255,255,255,.14),inset 0 -6px 12px -8px rgba(0,0,0,.3);--gdrop:0 8px 20px -8px rgba(0,0,0,.6);--gtint:rgba(76,128,214,.78)}
+html body :is(.chip,.fbtn,.sel,.fav,.x,.stp,.rm,.btn.ghost,.btn.gbtn,.day,.pm,.ib,.vt,.mlg,.more,.sbox label){background:var(--gclear)!important;-webkit-backdrop-filter:blur(16px) saturate(180%)!important;backdrop-filter:blur(16px) saturate(180%)!important;border:0!important;box-shadow:var(--grim),var(--gdrop)!important}
+html body .more{padding:0 14px!important;min-height:36px!important;border-radius:999px!important}
+html body :is(.btn:not(.ghost):not(.gbtn),.add,.chip[aria-pressed=true],.day[aria-pressed=true],.fbtn.on,.pm[aria-pressed=true]){background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 55%),var(--gtint)!important;color:#fff!important;-webkit-backdrop-filter:blur(16px) saturate(180%)!important;backdrop-filter:blur(16px) saturate(180%)!important;border:0!important;box-shadow:var(--gtrim),0 8px 20px -8px rgba(27,75,143,.55)!important}
+html body .day[aria-pressed=true] b{color:#fff!important}
+html body .vhero .vtag{background:rgba(215,38,46,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.45),inset 1px 1px 1px -1px rgba(255,255,255,.8)}
+html body .btn{border-radius:999px!important}
+html body .add{border-radius:50%!important}
+html body :is(.chip,.fbtn,.btn,.add,.x,.fav,.day,.pm,.vt,.more,.mrow,.rm){transition:transform .18s cubic-bezier(.25,.8,.25,1),box-shadow .18s}
+html body :is(.chip,.fbtn,.btn,.add,.x,.fav,.day,.pm,.vt,.more,.rm):active{transform:scale(.96)}
+</style>
 </body>
 </html>
