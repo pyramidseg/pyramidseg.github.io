@@ -662,13 +662,22 @@ const render=()=>{
   if(view=='orders')refreshOrders();
 };
 
+// Search: spelling-tolerant Arabic, Arabic or Latin digits, every word must match.
+const normQ=s=>String(s||'').toLowerCase()
+  .replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٫,]/g,'.')
+  .replace(/[ً-ْـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+  .replace(/[^\p{L}\p{N}.]+/gu,' ').trim();
+const KIND={remote:'ريموت remote',pipe:'مواسير ماسوره نحاس copper pipe',gas:'فريون غاز gas refrigerant',bracket:'حامل bracket',volt:'حمايه كهربا voltage protector',filter:'فلتر فلاتر filter'};
+const hay=p=>normQ([p.ar,p.en,p.b,p.hp?p.hp+' حصان hp':'',p.inv?'انفرتر inverter':'',p.heat?'بارد ساخن cool heat':'',p.b?'تكييف سبليت ac split':'قطع غيار spare parts '+(KIND[p.k]||'')].join(' '));
+const matchQ=(p,words)=>{if(!words.length)return true;const h=hay(p);return words.every(w=>h.includes(w))};
 const fillGrid=()=>{
   const g=$('#grid');if(!g)return;
-  const q=F.q.trim().toLowerCase(),c=F.chip;
-  let L=(q?[...P,...R]:P).filter(p=>(c=='all'||(c=='fav'&&isFav(p.id))||(c=='deal'&&p.old)||(c=='inv'&&p.inv)||(c=='heat'&&p.heat)||(c.startsWith('b:')&&p.b==c.slice(2)))&&(F.hp=='all'||p.hp==F.hp)&&(!q||(p.ar+' '+p.en+' '+(p.b||'')).toLowerCase().includes(q)));
+  const words=normQ(F.q).split(' ').filter(Boolean),c=F.chip;
+  let L=(words.length?[...P,...R]:P).filter(p=>(c=='all'||(c=='fav'&&isFav(p.id))||(c=='deal'&&p.old)||(c=='inv'&&p.inv)||(c=='heat'&&p.heat)||(c.startsWith('b:')&&p.b==c.slice(2)))&&(F.hp=='all'||p.hp==F.hp)&&matchQ(p,words));
   L.sort((a,b)=>F.sort=='low'?a.price-b.price:F.sort=='high'?b.price-a.price:b.r-a.r);
   $('#rcount').textContent=num(L.length)+' '+t('results');
-  g.innerHTML=L.length?L.map(pcard).join(''):`<div class="empty" style="grid-column:1/-1">${ic('search')}${t('none')}</div>`;
+  const ar=S.lang=='ar',clr=(F.q.trim()||c!='all'||F.hp!='all')?`<button class="btn ghost" data-act="sclear">${ar?'امسح البحث والفلتر':'Clear search and filters'}</button>`:'';
+  g.innerHTML=L.length?L.map(pcard).join(''):`<div class="empty" style="grid-column:1/-1">${ic('search')}${t('none')}${clr}</div>`;
 };
 const cartTotals=()=>{
   let sub=0,inst=0,n=0;
@@ -799,7 +808,8 @@ document.addEventListener('change',e=>{
   if(el.dataset.act=='inst'){S.cart[+el.dataset.i].inst=el.checked;save();render()}
   if(el.id=='sort'){F.sort=el.value;fillGrid()}
 });
-document.addEventListener('input',e=>{if(e.target.id=='sq'&&view=='shop'){F.q=e.target.value;fillGrid()}});
+{let sqT=0;document.addEventListener('input',e=>{if(e.target.id=='sq'&&view=='shop'){F.q=e.target.value;clearTimeout(sqT);sqT=setTimeout(fillGrid,120)}})}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-act=sclear]'))return;F.q='';F.chip='all';F.hp='all';const s=$('#sq');if(s)s.value='';fillGrid();const n=$('#fcount');if(n)n.textContent='';const fb=$('.fbtn');if(fb)fb.classList.remove('on')});
 document.addEventListener('keydown',e=>{
   if(e.key=='Escape')close();
   if((e.key=='Enter'||e.key==' ')&&e.target.matches('.pc')){e.preventDefault();detail(e.target.dataset.id)}
