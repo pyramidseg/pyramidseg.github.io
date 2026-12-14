@@ -28,9 +28,15 @@ section{background:#fff;border:1px solid var(--line);border-radius:20px;padding:
 .en{direction:ltr;text-align:left}
 a{color:var(--pri)}
 .back{display:inline-block;margin-top:24px;font-weight:700}
+.bar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);border-bottom:1px solid var(--line)}
+.bk{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px 0 12px;border-radius:999px;border:0;background:#EAF0FA;color:var(--pri);font:700 15px 'IBM Plex Sans Arabic',system-ui,sans-serif;cursor:pointer}
+.bk svg{width:20px;height:20px}
+.bar span{font-weight:700;font-size:16px}
 </style>
 </head>
 <body>
+<div class="bar"><button class="bk" type="button" id="bk" aria-label="رجوع · Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>رجوع</button><span>الخصوصية والشروط</span></div>
+<script>document.getElementById('bk').onclick=function(){try{if(window.opener&&!window.opener.closed){window.close();return}}catch(e){}if(history.length>1&&document.referrer&&new URL(document.referrer).origin===location.origin){history.back()}else{location.href='/'}};</script>
 <div class="w">
 <header><svg class="mk" viewBox="0 0 240 160" aria-hidden="true"><defs><clipPath id="c"><rect width="240" height="150"/></clipPath></defs><g clip-path="url(#c)" fill="none" stroke-width="26"><polyline points="6,168 56,88 106,168" stroke="#fff"/><polyline points="134,168 184,88 234,168" stroke="#fff"/><polyline points="58,168 120,40 182,168" stroke="#FF4A52"/></g></svg><div><b>بيراميدز · Pyramids</b><small>قطع غيار تبريد وتكييف</small></div></header>
 <nav><a href="#privacy">سياسة الخصوصية</a><a href="#terms">الشروط والأحكام</a><a href="#en">English</a></nav>
@@ -111,7 +117,7 @@ a{color:var(--pri)}
 <li><b>Photos:</b> some product photos are illustrative and may differ slightly from the actual product.</li>
 </ul>
 </section>
-<a class="back" href="/">← الرجوع للأبلكيشن · Back to the app</a>
+<a class="back" href="/" onclick="document.getElementById('bk').click();return false">← الرجوع للأبلكيشن · Back to the app</a>
 </div>
 </body>
 </html>
