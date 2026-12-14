@@ -80,7 +80,8 @@ group('Order numbers (index.html)');
   const { genNo } = load(INDEX, ['genNo'], '', { crypto: require('crypto').webcrypto });
   const all = new Set(Array.from({ length: 2000 }, () => genNo('TG')));
   check('format TG-12345678', [...all].every(n => /^TG-\d{8}$/.test(n)));
-  check('2000 numbers, no repeats', all.size === 2000, all.size);
+  // 2000 random 8-digit numbers repeat once about 2% of the time by pure chance, so allow a few.
+  check('2000 numbers, practically no repeats', all.size >= 1990, all.size);
 }
 
 // ---------------------------------------------------------------- admin price check
