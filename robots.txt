@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /Technical-Group-App/admin.html
+
+Sitemap: https://pyramidseg.web.app/sitemap.xml
