@@ -536,7 +536,13 @@ const dayList=()=>{const a=[],now=new Date();for(let i=0;i<10;i++){const d=new D
 const dstr=d=>d.toLocaleDateString(loc(),{weekday:'short',day:'numeric',month:'short'});
 
 const LOGO='<span class="mark" role="img" aria-label="بيراميدز"><svg viewBox="0 0 240 160" aria-hidden="true"><defs><clipPath id="pkL"><rect width="240" height="150"/></clipPath></defs><g clip-path="url(#pkL)" fill="none" stroke-width="26"><polyline points="6,168 56,88 106,168" stroke="#fff"/><polyline points="134,168 184,88 234,168" stroke="#fff"/><polyline points="58,168 120,40 182,168" stroke="#FF4A52"/></g></svg></span>';
-const pic=p=>{const d=p.b?acSvg(p.c):`<svg viewBox="0 0 220 150" aria-hidden="true">${PI[p.k]}</svg>`;return d+(p.img?`<img class="ph" src="${esc(p.img)}" alt="" loading="lazy" onerror="this.remove()">`:'')};
+// Pexels and Unsplash can resize on their side: ask for the size the screen needs.
+const sized=(u,w)=>{try{const x=new URL(u);if(!/(^|\.)(pexels|unsplash)\.com$/.test(x.hostname))return null;const h0=+x.searchParams.get('h'),w0=+x.searchParams.get('w');x.searchParams.set('w',w);if(h0&&w0)x.searchParams.set('h',Math.round(w*h0/w0));return x.href}catch(e){return null}};
+const SIZES={card:'(max-width:520px) 46vw, 240px',hero:'(max-width:520px) 100vw, 520px',thumb:'86px'};
+const pic=(p,kind='card')=>{const d=p.b?acSvg(p.c):`<svg viewBox="0 0 220 150" aria-hidden="true">${PI[p.k]}</svg>`;if(!p.img)return d;
+  const ss=sized(p.img,300)?[200,300,450,600,900].map(w=>esc(sized(p.img,w))+' '+w+'w').join(', '):'';
+  const hero=kind=='hero';
+  return d+`<img class="ph" src="${esc(p.img)}"${ss?` srcset="${ss}" sizes="${SIZES[kind]}"`:''} alt="" ${hero?'fetchpriority="high"':'loading="lazy"'} decoding="async" onerror="this.remove()">`};
 
 const pcard=p=>{
   const off=p.old?Math.round((1-p.price/p.old)*100):0;
@@ -621,7 +627,7 @@ V.cart=()=>{
   if(!S.cart.length)return `<div class="empty">${ic('cart')}<b style="color:var(--ink);font-size:18px">${t('cartEmpty')}</b>${t('cartEmptyS')}<button class="btn" data-act="go" data-v="shop">${t('shop')}</button></div>`;
   const x=cartTotals(),left=FREE-x.sub;
   return `<div>${S.cart.map((c,i)=>{const p=find(c.id);if(!p)return'';return `<div class="ci">
-   <div class="pimg">${pic(p)}</div>
+   <div class="pimg">${pic(p,'thumb')}</div>
    <div><h3>${esc(p[S.lang])}</h3><div class="price" style="font-size:15px;margin-top:2px">${money(p.price)}</div>
    ${p.hp?`<label class="sw">${t('withInst')} +${money(instPrice(p.hp))}<input type="checkbox" data-act="inst" data-i="${i}" ${c.inst?'checked':''}></label>`:''}
    <div class="row"><div class="stp"><button data-act="cq" data-i="${i}" data-v="-1" aria-label="-">−</button><span>${num(c.q)}</span><button data-act="cq" data-i="${i}" data-v="1" aria-label="+">+</button></div><button class="rm" data-act="rm" data-i="${i}" aria-label="Remove">${ic('trash')}</button></div>
@@ -715,7 +721,7 @@ const sheetHead=title=>`<div class="grab"></div><div class="shd"><h2>${title}</h
 const detail=id=>{
   const p=find(id);sheetQ=1;const isAC=!!p.b,ar=S.lang=='ar';
   const off=p.old?p.old-p.price:0;
-  open(`<div class="dhero">${pic(p)}<div class="dtop"><button class="x" data-act="close" aria-label="${t('close')}">${ic('back','flip')}</button><button class="fav ${isFav(p.id)?'on':''}" data-act="fav" data-id="${p.id}" aria-label="${t('favs')}">${ic('heart')}</button></div></div>
+  open(`<div class="dhero">${pic(p,'hero')}<div class="dtop"><button class="x" data-act="close" aria-label="${t('close')}">${ic('back','flip')}</button><button class="fav ${isFav(p.id)?'on':''}" data-act="fav" data-id="${p.id}" aria-label="${t('favs')}">${ic('heart')}</button></div></div>
   <div class="dbody">
    <span class="bchip">${isAC?esc(p.b):(ar?'قطع غيار':'Spare part')}</span>
    <h2>${esc(p[S.lang])}</h2>
