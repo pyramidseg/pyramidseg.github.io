@@ -431,6 +431,7 @@ const loadCatalog=async()=>{
 const submitOrder=async o=>{
   const d=await fbReady;if(!d)throw new Error('offline');
   const ref=await d.collection('orders').add({...o,...(auth&&auth.currentUser?{uid:auth.currentUser.uid}:{}),status:0,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  try{fetch('https://script.google.com/macros/s/AKfycbx0mFB39sqErZV-3vxUDQ02lYPUd4t7AepODbzjWh9S7HFkxPoh8N1N5bGhrCnh51z9/exec',{method:'POST',body:JSON.stringify({newOrder:ref.id})}).catch(()=>{})}catch(e){}
   return ref.id;
 };
 let refreshing=false;
@@ -933,6 +934,13 @@ const nRow=()=>{const ar=S.lang=='ar',st=nState();if(st==='na')return '';const l
 return `<button class="mrow" data-act="nenable" data-v=""><span class="mi">${ic('bell')}</span><span class="mt"><b>${ar?'الإشعارات':'Notifications'}</b><small>${lab}</small></span>${st==='on'?`<span class="nst on">✓</span>`:`<span class="mlg">${ar?'فعّل':'Turn on'}</span>`}</button>`};
 {const a3=V.account;V.account=()=>a3().replace('<section class="mset">','<section class="mset">'+nRow())}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act=nenable]');if(!b)return;e.stopImmediatePropagation();nEnable()},true);
+
+const ADMIN_UIDS=['8mlcx2DXyPMorUCF3e3mG8XZKqP2','KFMZiQquvphRHQaDTBAQCrTfcW43'];
+const isAdminU=()=>!!(USER&&ADMIN_UIDS.includes(USER.uid));
+const admTok=async()=>{if(!isAdminU())return;const tok=await pushInit();if(!tok)return;if(localStorage.getItem('pyr-admtok')===tok+USER.uid)return;try{const d=await fbReady;await d.collection('adminTokens').doc(tok).set({uid:USER.uid,at:firebase.firestore.FieldValue.serverTimestamp(),ua:navigator.userAgent.slice(0,120)});localStorage.setItem('pyr-admtok',tok+USER.uid)}catch(e){console.warn('admtok',e)}};
+setInterval(admTok,6000);setTimeout(admTok,3000);
+const admRow=()=>{if(!isAdminU())return '';const ar=S.lang=='ar';return `<a class="mrow admrow" href="Technical-Group-App/admin.html"><span class="mi adm">${ic('shield')}</span><span class="mt"><b>${ar?'لوحة التحكم':'Admin panel'}</b><small>${ar?'الطلبات والمنتجات والأسعار':'Orders, products and prices'}</small></span>${ic('chev')}</a>`};
+{const a4=V.account;V.account=()=>{const h=a4();return isAdminU()?h.replace('<section class="mset">','<section class="mset">'+admRow()):h}}
 const addBell=()=>{const tr=$('#top .tr');if(!tr||tr.querySelector('.bellb'))return;const cart=tr.querySelector('[data-v=cart]');const b=document.createElement('button');b.className='ib bellb';b.dataset.act='notif';b.setAttribute('aria-label',t('notif'));b.innerHTML=ic('bell')+'<span class="bellN"></span>';if(cart)tr.insertBefore(b,cart);else tr.appendChild(b);bellBadge()};
 new MutationObserver(addBell).observe($('#top'),{childList:true});addBell();}
 
@@ -1156,6 +1164,10 @@ transform:translateY(-140%);opacity:0;transition:transform .45s cubic-bezier(.25
 .ng-note{font-size:13px;color:var(--mut);margin-top:10px;text-align:center}
 html body [data-act=asign]{background:#000!important;color:#fff!important;border:1px solid rgba(255,255,255,.25)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.25),0 8px 20px -10px rgba(0,0,0,.5)!important}
 .nst.on{width:28px;height:28px;border-radius:50%;background:var(--ok);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+</style>
+<style id="admin-in-app">
+.admrow{text-decoration:none}
+.mi.adm{background:linear-gradient(135deg,#1B4B8F,#0F2545)!important;color:#fff!important}
 </style>
 </body>
 </html>
