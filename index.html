@@ -416,7 +416,8 @@ const FBV='10.12.2';
 let db=null;
 const loadJs=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
 const fbReady=(async()=>{try{await loadJs(`https://www.gstatic.com/firebasejs/${FBV}/firebase-app-compat.js`);await loadJs(`https://www.gstatic.com/firebasejs/${FBV}/firebase-firestore-compat.js`);firebase.initializeApp(FB_CONFIG);db=firebase.firestore();return db}catch(e){console.warn('firebase',e);return null}})();
-const norm=p=>({...p,price:+p.price||0,old:+p.old||0,r:+p.r||4.5,n:+p.n||0,c:p.c||'#174583',k:p.k||'remote',w:+p.w||1,hp:p.cat=='part'?0:(+p.hp||0)});
+const STOCK=Object.fromEntries([...P,...R].filter(x=>x.img).map(x=>[x.id,x.img]));
+const norm=p=>({...p,img:p.img||STOCK[p.id]||'',price:+p.price||0,old:+p.old||0,r:+p.r||4.5,n:+p.n||0,c:p.c||'#174583',k:p.k||'remote',w:+p.w||1,hp:p.cat=='part'?0:(+p.hp||0)});
 const loadCatalog=async()=>{
   const d=await fbReady;if(!d)return;
   try{
