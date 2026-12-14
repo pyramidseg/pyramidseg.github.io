@@ -1,0 +1,143 @@
+rules_version = '2';
+
+// Proposed Firestore rules for Pyramids.
+// Paste into Firebase Console > Firestore > Rules. Before publishing, copy the
+// current rules somewhere safe, and test with the Rules Playground.
+//
+// What they do:
+// - Catalogue (products, services, settings) is public to read, admin-only to write.
+// - Anyone may place an order, but only with status 0, valid fields, prices that
+//   match the products/services documents, and totals that add up.
+// - An order can be read by its id (customers track orders this way, even logged
+//   out), but listing orders is only for admins or the signed-in owner.
+// - Only admins can change or delete orders.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.uid in ['8mlcx2DXyPMorUCF3e3mG8XZKqP2', 'KFMZiQquvphRHQaDTBAQCrTfcW43'];
+    }
+    function str(v, max) {
+      return v is string && v.size() <= max;
+    }
+    function prod(id) {
+      return get(/databases/$(database)/documents/products/$(id)).data;
+    }
+    function instFor(hp) {
+      return hp <= 1.5 ? 1200 : (hp <= 2.25 ? 1500 : (hp <= 3 ? 1800 : 2500));
+    }
+
+    // ----- one cart line (checks up to 10 lines) -----
+    function itemOk(items, i) {
+      return items.size() <= i || (
+        items[i].keys().hasOnly(['id', 'name', 'price', 'q', 'inst', 'instPrice'])
+        && items[i].id is string
+        && str(items[i].name, 160)
+        && items[i].q is int && items[i].q >= 1 && items[i].q <= 10
+        && items[i].inst is bool
+        && prod(items[i].id).get('hidden', false) != true
+        && items[i].price == prod(items[i].id).price
+        && (items[i].inst
+              ? items[i].instPrice == instFor(prod(items[i].id).get('hp', 0))
+              : items[i].instPrice == 0)
+      );
+    }
+    function line(items, i) {
+      return items.size() <= i ? 0 : items[i].price * items[i].q;
+    }
+    function instLine(items, i) {
+      return items.size() <= i ? 0 : items[i].instPrice * items[i].q;
+    }
+    function subOf(it) {
+      return line(it, 0) + line(it, 1) + line(it, 2) + line(it, 3) + line(it, 4)
+        + line(it, 5) + line(it, 6) + line(it, 7) + line(it, 8) + line(it, 9);
+    }
+    function instOf(it) {
+      return instLine(it, 0) + instLine(it, 1) + instLine(it, 2) + instLine(it, 3) + instLine(it, 4)
+        + instLine(it, 5) + instLine(it, 6) + instLine(it, 7) + instLine(it, 8) + instLine(it, 9);
+    }
+
+    function validPurchase(d) {
+      let it = d.items;
+      return d.keys().hasOnly(['no', 'type', 'name', 'phone', 'area', 'addr', 'pay', 'items',
+                               'sub', 'inst', 'del', 'tot', 'lang', 'uid', 'status', 'createdAt'])
+        && d.pay == 'cash'
+        && it is list && it.size() >= 1 && it.size() <= 10
+        && itemOk(it, 0) && itemOk(it, 1) && itemOk(it, 2) && itemOk(it, 3) && itemOk(it, 4)
+        && itemOk(it, 5) && itemOk(it, 6) && itemOk(it, 7) && itemOk(it, 8) && itemOk(it, 9)
+        && d.sub == subOf(it)
+        && d.inst == instOf(it)
+        && d.del == (d.sub >= 10000 ? 0 : 150)
+        && d.tot == d.sub + d.inst + d.del;
+    }
+
+    function validBooking(d) {
+      let svc = /databases/$(database)/documents/services/$(d.svc);
+      return d.keys().hasOnly(['no', 'type', 'name', 'phone', 'area', 'addr', 'notes', 'svc',
+                               'svcName', 'units', 'date', 'slot', 'tot', 'lang', 'uid',
+                               'status', 'createdAt'])
+        && d.svc in ['install', 'maint', 'clean', 'gas']
+        && d.units is int && d.units >= 1 && d.units <= 10
+        && str(d.svcName, 80) && str(d.date, 10) && str(d.slot, 40) && str(d.notes, 500)
+        // If the service price was never saved from the admin panel, the app uses its
+        // built-in price and there is nothing to compare against.
+        && (!exists(svc) || d.tot == get(svc).data.price * d.units);
+    }
+
+    function validOrder(d) {
+      return d.status == 0
+        && d.createdAt == request.time
+        && d.type in ['o', 'b']
+        && (!('uid' in d) || (request.auth != null && d.uid == request.auth.uid))
+        && str(d.no, 20) && str(d.name, 80) && str(d.area, 40) && str(d.addr, 300)
+        && d.phone is string && d.phone.matches('^01[0-9]{9}$')
+        && (!('lang' in d) || d.lang in ['ar', 'en'])
+        && d.tot is number && d.tot >= 0
+        && (d.type == 'o' ? validPurchase(d) : validBooking(d));
+    }
+
+    // ----- catalogue -----
+    match /products/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /services/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /settings/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ----- orders -----
+    match /orders/{id} {
+      allow get: if true;
+      allow list: if isAdmin()
+        || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow create: if validOrder(request.resource.data);
+      allow update, delete: if isAdmin();
+
+      // Push tokens a customer attaches to their order.
+      match /tokens/{tok} {
+        allow create, update: if request.resource.data.keys().hasOnly(['at', 'lang'])
+          && tok.size() <= 400;
+        allow read, delete: if isAdmin();
+      }
+    }
+
+    // ----- customers -----
+    match /users/{uid} {
+      allow read, delete: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'phone', 'area', 'addr', 'email']);
+    }
+
+    // ----- admin devices for new-order alerts -----
+    match /adminTokens/{tok} {
+      allow read, write: if isAdmin();
+    }
+  }
+}
