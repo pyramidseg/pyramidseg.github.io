@@ -247,13 +247,13 @@ const renderOrders=(flashIds=[])=>{
   const q=F.q.trim().toLowerCase();
   const L=orders.filter(o=>(F.st=='all'||(F.st=='open'?(o.status>=0&&o.status<3):String(o.status)==F.st))&&(F.ty=='all'||o.type==F.ty)&&(!q||[o.name,o.phone,o.no].join(' ').toLowerCase().includes(q)));
   $('#olist').innerHTML=L.length?L.map(o=>{
-    const st=ST[o.type]||ST.o,cls=o.status==-1?'sx':'s'+o.status,ph=esc(o.phone||''),wa='2'+String(o.phone||'');
+    const st=ST[o.type]||ST.o,cls=o.status==-1?'sx':'s'+o.status,ph=esc(o.phone||''),wa='2'+String(o.phone||'').replace(/\D/g,''),wt=encodeURIComponent(waMsg(o));
     return `<div class="oc ${cls} ${flashIds.includes(o.id)?'new-flash':''}">
     <div class="oh"><div><span class="kind ${o.type}">${o.type=='b'?'حجز خدمة':'طلب شراء'}</span><div class="no">${esc(o.no)}</div><div class="tm">${fmtT(tsDate(o))}</div></div><div class="tot">${money(o.tot)}${o.pay?`<div class="tm">${esc(PAY[o.pay]||o.pay)}</div>`:''}</div></div>
     <div class="cust"><b>${esc(o.name)}</b><span dir="ltr" style="text-align:end">${ph}</span><span>${esc(o.area)} · ${esc(o.addr)}</span>${o.notes?`<span style="color:var(--mut)">ملاحظة: ${esc(o.notes)}</span>`:''}</div>
     ${o.type=='b'?`<div style="font-size:14px"><b>${esc(o.svcName)}</b> · ${num(o.units)} جهاز<br>${esc(o.date)} · ${esc(o.slot)}</div>`
       :`<ul class="items">${(o.items||[]).map(i=>`<li>${esc(i.name)} × ${num(i.q)} — ${money(i.price*i.q)}${i.inst?` <span style="color:var(--ok)">+ تركيب</span>`:''}</li>`).join('')}</ul><div class="tm">المنتجات ${money(o.sub)}${o.inst?` · التركيب ${money(o.inst)}`:''} · التوصيل ${o.del?money(o.del):'مجاني'}</div>`}
-    <div class="acts"><a class="btn sm ghost" href="tel:${ph}">اتصال</a><a class="btn sm ghost" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">واتساب</a></div>
+    <div class="acts"><a class="btn sm ghost" href="tel:${ph}">اتصال</a><a class="btn sm ghost" href="https://wa.me/${esc(wa)}?text=${wt}" target="_blank" rel="noopener">${o.status>0||o.status==-1?'بلّغ العميل واتساب':'واتساب'}</a></div>
     ${o.status==-1?`<div style="display:flex;justify-content:space-between;align-items:center"><b style="color:var(--bad)">ملغي</b><button class="cx" data-st="0" data-id="${o.id}" style="color:var(--pri)">استرجاع</button></div>`
       :`<div class="stp">${st.map((s,i)=>`<button data-st="${i}" data-id="${o.id}" aria-pressed="${o.status==i}">${s}</button>`).join('')}</div><button class="cx" data-cancel="${o.id}">إلغاء الطلب</button>`}
     </div>`}).join(''):`<div class="empty">مفيش طلبات هنا</div>`;
@@ -269,7 +269,11 @@ const watchOrders=()=>{
     firstSnap=false;
   },e=>{$('#olist').innerHTML=`<div class="empty">مفيش صلاحية أو في مشكلة في الاتصال<br><small>${esc(e.code||e.message)}</small></div>`}));
 };
-const setStatus=async(id,st)=>{try{await db.collection('orders').doc(id).update({status:st});toast('اتحدثت الحالة')}catch(e){toast('محصلش تحديث، جرّب تاني')}};
+const waMsg=o=>{const n=(o.name||'').split(' ')[0],no=o.no||'',b=o.type=='b',s=o.status;const h=n?`أهلاً ${n}، `:'أهلاً، ';
+if(s==-1)return `${h}للأسف ${b?'حجزك':'طلبك'} رقم ${no} من بيراميدز اتلغى. لو محتاج أي مساعدة إحنا موجودين.`;
+if(b)return [`${h}حجزك رقم ${no} وصلنا وهنأكد معاك الميعاد قريب.`,`${h}حجزك رقم ${no} اتأكد ✅ الفني هيجيلك ${o.date||''} ${o.slot||''}.`,`${h}الفني في الطريق ليك دلوقتي 🛠️ (حجز رقم ${no}).`,`${h}الخدمة خلصت ✅ شكراً إنك اخترت بيراميدز.`][s]||'';
+return [`${h}طلبك رقم ${no} وصلنا وهنأكده معاك قريب.`,`${h}طلبك رقم ${no} اتأكد ✅ وبنجهزه دلوقتي.`,`${h}طلبك رقم ${no} في الطريق ليك 🚚`,`${h}طلبك رقم ${no} اتسلّم 🎉 شكراً إنك اخترت بيراميدز.`][s]||''};
+const setStatus=async(id,st)=>{try{await db.collection('orders').doc(id).update({status:st});toast(st>0||st==-1?'اتحدثت الحالة، والعميل هيوصله إشعار في الأبلكيشن':'اتحدثت الحالة')}catch(e){toast('محصلش تحديث، جرّب تاني')}};
 
 // ===== Products =====
 const renderProducts=()=>{
