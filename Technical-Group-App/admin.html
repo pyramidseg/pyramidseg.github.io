@@ -290,7 +290,9 @@ const watchOrders=()=>{
     firstSnap=false;
   },e=>{$('#olist').innerHTML=`<div class="empty">مفيش صلاحية أو في مشكلة في الاتصال<br><small>${esc(e.code||e.message)}</small></div>`}));
 };
-const waMsg=o=>{const n=(o.name||'').split(' ')[0],no=o.no||'',b=o.type=='b',s=o.status;const h=n?`أهلاً ${n}، `:'أهلاً، ';
+// Every WhatsApp message carries the order's tracking link.
+const waMsg=o=>{const m=waText(o);return m&&o.status!=-1?m+`\nتابع ${o.type=='b'?'حجزك':'طلبك'} من هنا: ${location.origin}/#track/${encodeURIComponent(o.id)}`:m};
+const waText=o=>{const n=(o.name||'').split(' ')[0],no=o.no||'',b=o.type=='b',s=o.status;const h=n?`أهلاً ${n}، `:'أهلاً، ';
 if(s==-1)return `${h}للأسف ${b?'حجزك':'طلبك'} رقم ${no} من بيراميدز اتلغى. لو محتاج أي مساعدة إحنا موجودين.`;
 if(b)return [`${h}حجزك رقم ${no} وصلنا وهنأكد معاك الميعاد قريب.`,`${h}حجزك رقم ${no} اتأكد ✅ الفني هيجيلك ${o.date||''} ${o.slot||''}.`,`${h}الفني في الطريق ليك دلوقتي 🛠️ (حجز رقم ${no}).`,`${h}الخدمة خلصت ✅ شكراً إنك اخترت بيراميدز.`][s]||'';
 return [`${h}طلبك رقم ${no} وصلنا وهنأكده معاك قريب.`,`${h}طلبك رقم ${no} اتأكد ✅ وبنجهزه دلوقتي.`,`${h}طلبك رقم ${no} في الطريق ليك 🚚`,`${h}طلبك رقم ${no} اتسلّم 🎉 شكراً إنك اخترت بيراميدز.`][s]||''};

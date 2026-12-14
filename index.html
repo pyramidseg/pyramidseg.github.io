@@ -560,8 +560,9 @@ const top=()=>{
   const lang=`<button class="ib th" data-act="theme" aria-label="${S.lang=='ar'?'الوضع الليلي':'Dark mode'}"><svg class="ic moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><svg class="ic sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><button class="ib lg" data-act="lang" aria-label="Language">${t('lang')}</button>`;
   const sbox=`<form class="sbox" id="sform" role="search"><label>${ic('search')}<input id="sq" type="search" placeholder="${t('search')}" value="${view=='shop'?esc(F.q):''}" aria-label="${t('search')}"></label></form>`;
   if(view=='home')return `<div class="tr">${LOGO}<button class="loc" data-act="areas"><small>${t('deliver')}</small><b>${ic('pin')}${AREAS[S.lang][S.area]}${ic('chev')}</b></button>${cartBtn}</div>${sbox}`;
-  const title={shop:t('shop'),services:t('svcT'),parts:t('parts'),orders:t('orders'),cart:t('cart'),account:t('acct')}[view];
-  return `<div class="tr"><button class="ib" data-act="go" data-v="home" aria-label="${t('home')}">${ic('back','flip')}</button><h1 class="ttl">${title}</h1>${view!='cart'?cartBtn:''}</div>${view=='shop'?sbox:''}`;
+  const title={shop:t('shop'),services:t('svcT'),parts:t('parts'),orders:t('orders'),cart:t('cart'),account:t('acct'),track:t('trackT')}[view];
+  const backTo=view=='track'?'orders':'home';
+  return `<div class="tr"><button class="ib" data-act="go" data-v="${backTo}" aria-label="${t(backTo)}">${ic('back','flip')}</button><h1 class="ttl">${title}</h1>${view!='cart'?cartBtn:''}</div>${view=='shop'?sbox:''}`;
 };
 
 // صور حقيقية مجانية من Unsplash و Pexels
@@ -648,19 +649,59 @@ V.orders=()=>S.orders.length?`<div style="height:6px"></div>${S.orders.map(o=>{c
   <div class="row"><div><span class="kind">${o.type=='b'?t('booking'):t('order')}</span><div class="no">${esc(o.no)}</div>
   <div class="sub">${o.type=='b'?esc((SV.find(s=>s.id==o.svc)||{})[S.lang]||'')+' · '+esc(o.when||''):num(o.n)+' '+t('results')}</div></div>
   <div class="price">${money(o.tot)}</div></div>
-  ${o.status==-1?`<div class="err" style="margin-top:10px">${t('cancelled')}</div>`:`<div class="track">${st.map((s,i)=>`<div class="${i<=(o.status||0)?'on':''}"><i></i>${s}</div>`).join('')}</div>`}</div>`}).join('')}`
+  ${o.status==-1?`<div class="err" style="margin-top:10px">${t('cancelled')}</div>`:`<div class="track">${st.map((s,i)=>`<div class="${i<=(o.status||0)?'on':''}"><i></i>${s}</div>`).join('')}</div>`}
+  ${o.id?`<button class="more tdet" data-act="track" data-v="${esc(o.id)}">${t('trackD')}</button>`:''}</div>`}).join('')}`
  :`<div class="empty">${ic('orders')}<b style="color:var(--ink);font-size:18px">${t('noOrders')}</b>${t('noOrdersS')}<button class="btn" data-act="go" data-v="shop">${t('shop')}</button></div>`;
 
+// ===== Order tracking page (#track/<orderId>) =====
+// Works on any phone and without signing in: the order id in the link is the key.
+Object.assign(T.ar,{trackT:'تتبع الطلب',trackD:'تفاصيل الطلب والتتبع',trackShare:'ابعت لينك التتبع',trackNF:'مش لاقيين الطلب ده',trackNFS:'اتأكد من اللينك، أو كلّمنا وهنساعدك',trackLoad:'جاري التحميل...',trackCopied:'اتنسخ لينك التتبع',trackItems:'المنتجات',trackSvc:'الخدمة',trackWhen:'الميعاد',trackPlaced:'اتعمل',trackLive:'الحالة بتتحدث لوحدها أول ما تتغير'});
+Object.assign(T.en,{trackT:'Track order',trackD:'Order details & tracking',trackShare:'Share tracking link',trackNF:"We couldn't find this order",trackNFS:'Check the link, or contact us and we will help',trackLoad:'Loading...',trackCopied:'Tracking link copied',trackItems:'Items',trackSvc:'Service',trackWhen:'Appointment',trackPlaced:'Placed',trackLive:'The status updates by itself as soon as it changes'});
+let TR=null,trUnsub=null;
+const stopTrack=()=>{if(trUnsub){trUnsub();trUnsub=null}TR=null};
+const trPaint=id=>{if(view=='track'&&trackId==id&&!$('#ov').classList.contains('on'))$('#app').innerHTML=V.track()};
+const rememberOrder=(id,o)=>{const ex=S.orders.find(x=>x.id==id);if(ex){if(ex.status!==o.status){ex.status=o.status;save()}return}
+  S.orders.unshift({id,status:o.status,type:o.type=='b'?'b':'o',no:o.no,svc:o.svc,when:o.type=='b'?(o.date||'')+' · '+(o.slot||''):'',n:(o.items||[]).reduce((a,i)=>a+(+i.q||0),0),tot:o.tot});save()};
+const startTrack=async id=>{if(trUnsub){trUnsub();trUnsub=null}TR={id,st:'load'};const d=await fbReady;if(trackId!==id||view!='track')return;
+  if(!d){TR={id,st:'err'};trPaint(id);return}
+  trUnsub=d.collection('orders').doc(id).onSnapshot(x=>{TR=x.exists?{id,st:'ok',o:x.data()}:{id,st:'nf'};if(x.exists)rememberOrder(id,x.data());trPaint(id)},()=>{TR={id,st:'nf'};trPaint(id)})};
+V.track=()=>{
+  if(!TR||TR.id!==trackId){startTrack(trackId);return `<div class="empty">${ic('orders')}${t('trackLoad')}</div>`}
+  if(TR.st=='load')return `<div class="empty">${ic('orders')}${t('trackLoad')}</div>`;
+  if(TR.st!='ok')return `<div class="empty">${ic('search')}<b style="color:var(--ink);font-size:18px">${t('trackNF')}</b>${t('trackNFS')}<button class="btn" data-act="go" data-v="orders">${t('orders')}</button></div>`;
+  const o=TR.o,b=o.type=='b',sn=[0,1,2,3,-1].includes(o.status)?o.status:0,steps=T[S.lang][b?'s2':'s1'];
+  const placed=o.createdAt&&o.createdAt.toDate?o.createdAt.toDate():null;
+  const si=SLOTS.ar.indexOf(o.slot),slot=si>-1?SLOTS[S.lang][si]:(o.slot||'');
+  const when=b&&/^\d{4}-\d{2}-\d{2}$/.test(o.date||'')?new Date(o.date+'T00:00').toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'})+' · '+slot:slot;
+  const items=(Array.isArray(o.items)?o.items:[]).map(i=>{const p=find(i.id);return `<div class="srow"><span>${esc(p?p[S.lang]:i.name)} × ${num(i.q)}${i.inst?` <small>+ ${t('withInst')}</small>`:''}</span><b>${money((+i.price||0)*(+i.q||0))}</b></div>`}).join('');
+  return `<section class="card" style="margin-top:6px"><div class="row" style="align-items:flex-start"><div><span class="kind">${b?t('booking'):t('order')}</span><div style="font-weight:700;font-size:18px;margin-top:4px">${esc(o.no)}</div>${placed?`<div style="font-size:13px;color:var(--mut)">${t('trackPlaced')} ${placed.toLocaleString(loc(),{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</div>`:''}</div><div class="price">${money(o.tot)}</div></div></section>
+<section class="card" style="margin-top:12px">${sn==-1?`<div class="err" style="margin:0">${t('cancelled')}</div>`:`<ol class="tl">${steps.map((s,i)=>`<li class="${i<sn?'tdone':i==sn?'tcur':''}"${i==sn?' aria-current="step"':''}><i>${i<=sn?ic('check'):''}</i><span>${s}</span></li>`).join('')}</ol>`}<p class="note" style="text-align:start;margin-top:10px">${t('trackLive')}</p></section>
+<section class="card" style="margin-top:12px"><span class="lab">${b?t('trackSvc'):t('trackItems')}</span>${b
+  ?`<div class="srow"><span>${esc((SV.find(s=>s.id==o.svc)||{})[S.lang]||o.svcName||'')} × ${num(o.units)}</span><b>${money(o.tot)}</b></div>${when?`<div class="srow"><span>${t('trackWhen')}</span><b>${esc(when)}</b></div>`:''}`
+  :items+`${o.inst?`<div class="srow"><span>${t('instFee')}</span><b>${money(o.inst)}</b></div>`:''}<div class="srow"><span>${t('delivery')}</span><b>${o.del?money(o.del):t('free')}</b></div><div class="srow tot"><span>${t('total')}</span><span>${money(o.tot)}</span></div>`}</section>
+<button class="btn ghost full" style="margin-top:12px" data-act="tshare" data-v="${esc(TR.id)}">${t('trackShare')}</button>${contactHTML()}`;
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act=track],[data-act=tshare]');if(!b)return;const id=b.dataset.v;if(!id)return;
+  if(b.dataset.act=='track'){go('track/'+id);return}
+  const url=location.origin+location.pathname+'#track/'+encodeURIComponent(id);
+  if(navigator.share)navigator.share({title:t('trackT'),url}).catch(()=>{});
+  else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>toast(t('trackCopied'))).catch(()=>toast(url));
+  else toast(url)});
+
 const views=['home','shop','services','parts','orders','cart'];
+// #track/<orderId> opens the tracking page for one order.
+let trackId='';
+const routeOf=h=>{h=h||'home';if(h.startsWith('track/')&&h.length>6){trackId=decodeURIComponent(h.slice(6));return 'track'}return views.includes(h)?h:null};
 const render=()=>{
   document.documentElement.lang=S.lang;document.documentElement.dir=S.lang=='ar'?'rtl':'ltr';
-  {const ar=S.lang=='ar',base=ar?'بيراميدز | قطع غيار تبريد وتكييف':'Pyramids | AC & Refrigeration Spare Parts',pg={shop:t('shop'),services:t('svcT'),parts:t('parts'),orders:t('orders'),cart:t('cart'),account:t('acct')}[view];
+  if(view!='track')stopTrack();
+  {const ar=S.lang=='ar',base=ar?'بيراميدز | قطع غيار تبريد وتكييف':'Pyramids | AC & Refrigeration Spare Parts',pg={shop:t('shop'),services:t('svcT'),parts:t('parts'),orders:t('orders'),cart:t('cart'),account:t('acct'),track:t('trackT')}[view];
    document.title=pg?pg+' · '+base:base;
    const md=document.querySelector('meta[name=description]');if(md)md.content=ar?'بيراميدز: تكييفات وقطع غيار تبريد وتكييف في مصر. اشتري تكييفك مع التركيب، واحجز فني صيانة أو غسيل أو شحن فريون، وتابع طلبك أونلاين. الدفع كاش عند الاستلام.':'Pyramids: air conditioners and refrigeration & AC spare parts in Egypt. Buy your AC with installation, book a technician for maintenance, cleaning or gas refill, and track your order online. Cash on delivery.'}
   $('#top').innerHTML=top();
   $('#app').innerHTML=V[view]();
   const tabs=[['home','home'],['shop','ac'],['services','wrench'],['orders','orders'],['account','user']];
-  $('#tabs').innerHTML=tabs.map(([v,i])=>`<button data-act="go" data-v="${v}" ${view==v?'aria-current="page"':''}>${ic(i)}${t(v)}</button>`).join('');
+  $('#tabs').innerHTML=tabs.map(([v,i])=>`<button data-act="go" data-v="${v}" ${view==v||(view=='track'&&v=='orders')?'aria-current="page"':''}>${ic(i)}${t(v)}</button>`).join('');
   document.documentElement.style.setProperty('--th',$('#top').offsetHeight-2+'px');
   if(view=='shop')fillGrid();
   clearInterval(timer);
@@ -702,8 +743,9 @@ const promoInit=()=>{
 // closes the sheet / goes to the previous page instead of leaving the site.
 let sheetH=false;
 const hideSheet=()=>{$('#ov').classList.remove('on');document.documentElement.classList.remove('lock')};
-const go=v=>{view=views.includes(v)?v:'home';const fromSheet=sheetH;sheetH=false;hideSheet();
-  if(location.hash!='#'+view)history[fromSheet?'replaceState':'pushState'](null,'','#'+view);else if(fromSheet)history.replaceState(null,'',location.href);
+const go=v=>{view=routeOf(v)||'home';const fromSheet=sheetH;sheetH=false;hideSheet();
+  const hash='#'+(view=='track'?'track/'+encodeURIComponent(trackId):view);
+  if(location.hash!=hash)history[fromSheet?'replaceState':'pushState'](null,'',hash);else if(fromSheet)history.replaceState(null,'',location.href);
   render();window.scrollTo(0,0)};
 
 const toast=(m,i='check')=>{const el=$('#toast');el.innerHTML=ic(i)+esc(m);el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),m.length>40?3500:1700)};
@@ -770,8 +812,8 @@ const valid=(ids,phoneId,errId)=>{
   if(!pOk){ph.classList.add('bad');$('#'+errId).textContent=t('phoneErr');return false}
   $('#'+errId).textContent='';return true;
 };
-const doneSheet=(title,lab,no)=>open(`<div class="grab"></div><div class="done"><div class="ok">${ic('check')}</div><h2>${title}</h2><div class="note" style="margin:4px 0 6px">${lab}</div><div class="no">${esc(no)}</div>
- <button class="btn full" style="margin-top:16px" data-act="go" data-v="orders">${t('viewOrders')}</button><button class="btn ghost full" data-act="go" data-v="shop">${t('continue')}</button></div>`);
+const doneSheet=(title,lab,no,id)=>open(`<div class="grab"></div><div class="done"><div class="ok">${ic('check')}</div><h2>${title}</h2><div class="note" style="margin:4px 0 6px">${lab}</div><div class="no">${esc(no)}</div>
+ <button class="btn full" style="margin-top:16px" ${id?`data-act="track" data-v="${esc(id)}"`:'data-act="go" data-v="orders"'}>${t('viewOrders')}</button>${id?`<button class="btn ghost full" style="margin-top:8px" data-act="tshare" data-v="${esc(id)}">${t('trackShare')}</button>`:''}<button class="btn ghost full" data-act="go" data-v="shop">${t('continue')}</button></div>`);
 
 const syncFav=id=>$$(`[data-act=fav][data-id="${id}"]`).forEach(b=>b.classList.toggle('on',isFav(id)));
 
@@ -829,7 +871,7 @@ document.addEventListener('submit',e=>{
     const btn=f.querySelector('button.btn');btn.disabled=true;btn.textContent=t('sending');
     const dd=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
     submitOrder({no,type:'b',name:$('#bName').value.trim(),phone:$('#bPhone').value.replace(/\s/g,''),area:AREAS.ar[+$('#bArea').value],addr:$('#bAddr').value.trim(),notes:$('#bNotes').value.trim(),svc:s.id,svcName:s.ar,units:svc.units,date:dd,slot:SLOTS.ar[svc.slot],tot,lang:S.lang})
-     .then(id=>{S.orders.unshift({id,status:0,type:'b',no,svc:svc.id,when,tot});save();doneSheet(t('bookedT'),t('bookNo'),no)})
+     .then(id=>{S.orders.unshift({id,status:0,type:'b',no,svc:svc.id,when,tot});save();doneSheet(t('bookedT'),t('bookNo'),no,id)})
      .catch(()=>{$('#bErr').textContent=t('netErr');btn.disabled=false;btn.textContent=t('confirmBook')});
   }
   else if(f.id=='coForm'){
@@ -838,11 +880,11 @@ document.addEventListener('submit',e=>{
     const btn=f.querySelector('button.btn');const lbl=btn.textContent;btn.disabled=true;btn.textContent=t('sending');
     const items=S.cart.map(c=>{const p=find(c.id);return p?{id:p.id,name:p.ar,price:p.price,q:c.q,inst:!!(c.inst&&p.hp),instPrice:c.inst&&p.hp?instPrice(p.hp):0}:null}).filter(Boolean);
     submitOrder({no,type:'o',name:$('#cName').value.trim(),phone:$('#cPhone').value.replace(/\s/g,''),area:AREAS.ar[+$('#cArea').value],addr:$('#cAddr').value.trim(),pay,items,sub:x.sub,inst:x.inst,del:x.del,tot:x.tot,lang:S.lang})
-     .then(id=>{S.orders.unshift({id,status:0,type:'o',no,n:x.n,tot:x.tot});S.cart=[];save();render();doneSheet(t('orderedT'),t('orderNo'),no)})
+     .then(id=>{S.orders.unshift({id,status:0,type:'o',no,n:x.n,tot:x.tot});S.cart=[];save();render();doneSheet(t('orderedT'),t('orderNo'),no,id)})
      .catch(()=>{$('#cErr').textContent=t('netErr');btn.disabled=false;btn.textContent=lbl});
   }
 });
-window.addEventListener('hashchange',()=>{const h=location.hash.slice(1)||'home';if(h!=view&&views.includes(h)){view=h;sheetH=false;hideSheet();render();window.scrollTo(0,0)}});
+window.addEventListener('hashchange',()=>{const r=routeOf(location.hash.slice(1));if(r&&(r!=view||r=='track')){view=r;sheetH=false;hideSheet();render();window.scrollTo(0,0)}});
 window.addEventListener('resize',()=>{const tp=$('#top');if(tp)document.documentElement.style.setProperty('--th',tp.offsetHeight-2+'px')});
 // ===== Customer accounts =====
 let auth=null,USER=null,PROF={},AM='in';
@@ -1016,7 +1058,7 @@ const da=document.querySelector('[data-act=dadd]');if(da){const p=find(da.datase
 new MutationObserver(()=>{if(!busy){busy=true;requestAnimationFrame(mark)}}).observe(document.getElementById('app'),{childList:true,subtree:true});
 new MutationObserver(()=>{if(!busy){busy=true;requestAnimationFrame(mark)}}).observe(document.getElementById('ov')||document.body,{childList:true,subtree:true});}
 
-view=views.includes(location.hash.slice(1))?location.hash.slice(1):'home';
+view=routeOf(location.hash.slice(1))||'home';
 cachedCatalog();
 render();
 loadCatalog();
@@ -1262,6 +1304,16 @@ html.lock,html.lock body{overflow:hidden}
 :root{--card:#fff;--soft:#F1F3F6;--ink:#111827;--mut:#6B7280;--line:#EAECEF;--pri:#1B4B8F;--tint:#EAF0FA;--sh:0 1px 2px #1018280a,0 6px 18px #1018280d}
 :root[data-theme=dark]{--card:#141A24;--soft:#1B2230;--ink:#F3F4F6;--mut:#9CA3AF;--line:#242C39;--pri:#6E9BEA;--tint:#172338;--sh:0 1px 2px #0000,0 6px 18px #0006}
 }
+</style>
+<style id="track">
+.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.tl li{display:flex;align-items:center;gap:12px;position:relative;padding:8px 0;color:var(--mut);font-size:15px}
+.tl li i{width:26px;height:26px;border-radius:50%;background:var(--line);display:grid;place-items:center;color:#fff;flex:none;position:relative;z-index:1}
+.tl li i .ic{width:15px;height:15px;stroke-width:3}
+.tl li:not(:last-child)::after{content:"";position:absolute;inset-inline-start:12px;top:34px;height:calc(100% - 26px);width:2px;background:var(--line)}
+.tl li.tdone i,.tl li.tcur i{background:var(--pri)}.tl li.tdone::after{background:var(--pri)}
+.tl li.tdone{color:var(--ink)}.tl li.tcur{color:var(--ink);font-weight:700}
+.tdet{margin-top:10px}
 </style>
 <style id="stock">
 .pimg{position:relative}
