@@ -485,9 +485,23 @@ addEventListener('afterprint',()=>document.body.classList.remove('printing'));
 // ===== Reports =====
 let RP='30';
 const rpanel=document.createElement('main');rpanel.className='wrap hide';rpanel.id='pReports';$('#pContact').after(rpanel);
+// The live list holds only the newest 300 orders. When a period reaches further back than
+// that, the whole period is read once (cached 5 minutes) so the totals are complete.
+const RPX={};
+const rpSource=(from,key)=>{
+  if(orders.length<300||tsDate(orders[orders.length-1])<=from)return orders;
+  const c=RPX[key];
+  if(c&&c.list&&Date.now()-c.at<300000){const m=new Map(c.list.map(o=>[o.id,o]));orders.forEach(o=>m.set(o.id,o));return [...m.values()]}
+  if(!c||!c.loading){RPX[key]={loading:true};
+    db.collection('orders').where('createdAt','>=',firebase.firestore.Timestamp.fromDate(from)).orderBy('createdAt','desc').get()
+      .then(s=>{RPX[key]={at:Date.now(),list:s.docs.map(d=>({id:d.id,...d.data()}))};if(RP==key)renderReport()})
+      .catch(e=>{console.warn('report',e);RPX[key]={at:Date.now(),list:[]};toast('محصلش تحميل كل الطلبات، التقرير من آخر 300 طلب بس');if(RP==key)renderReport()})}
+  return null};
 const renderReport=()=>{const now=new Date(),d0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
 const days={today:1,'7':7,'30':30,'365':365}[RP];const from=new Date(d0.getTime()-(days-1)*864e5);
-const L=orders.filter(o=>tsDate(o)>=from);const ok=L.filter(o=>o.status!=-1);
+const src=rpSource(from,RP);
+if(!src){rpanel.innerHTML=`<div class="ptop"><h2>التقارير</h2></div><div class="bar">${[['today','النهارده'],['7','7 أيام'],['30','30 يوم'],['365','السنة']].map(([k,l])=>`<button class="chip" data-rp="${k}" aria-pressed="${RP==k}">${l}</button>`).join('')}</div><p class="rem" role="status">جاري تحميل كل طلبات الفترة دي...</p>`;return}
+const L=src.filter(o=>tsDate(o)>=from);const ok=L.filter(o=>o.status!=-1);
 const rev=ok.reduce((a,o)=>a+(+o.tot||0),0),done=L.filter(o=>o.status==3).reduce((a,o)=>a+(+o.tot||0),0);
 const nO=ok.filter(o=>o.type!='b').length,nB=ok.filter(o=>o.type=='b').length,nX=L.length-ok.length;
 // buckets
@@ -507,7 +521,7 @@ rpanel.innerHTML=`<div class="ptop"><h2>التقارير</h2><button class="btn 
 <div class="rgrid"><div class="rcard"><h3>أكتر منتجات بتتباع</h3>${tp.length?tp.map(([n,x],i)=>`<div class="rrow"><span class="rk">${num(i+1)}</span><span class="rn">${esc(n)}</span><span class="rv">${num(x.q)} قطعة · ${money(x.v)}</span></div>`).join(''):'<p class="rem">مفيش مبيعات في الفترة دي</p>'}</div>
 <div class="rcard"><h3>أكتر مناطق بتطلب</h3>${ta.length?ta.map(([n,c])=>`<div class="rbar"><span>${esc(n)}</span><i style="--w:${c/am*100}%"></i><b>${num(c)}</b></div>`).join(''):'<p class="rem">مفيش طلبات</p>'}</div></div>
 <div class="rcard"><h3>المخزن قرّب يخلص</h3>${lowS.length?lowS.map(p=>`<div class="rrow"><span class="rn">${esc(p.ar)}</span><span class="stkb ${+p.stock<=0?'out':'lo'}">${+p.stock<=0?'نفذ':'فاضل '+num(p.stock)}</span><button class="btn sm ghost" data-edit="${esc(p.id)}">تعديل</button></div>`).join(''):'<p class="rem">كل المنتجات اللي ليها مخزون كميتها كويسة ✅</p>'}</div>
-<p class="rem" style="margin-top:10px">التقرير محسوب من آخر 300 طلب. المبيعات من غير الطلبات الملغية.</p>`};
+<p class="rem" style="margin-top:10px">التقرير محسوب من كل طلبات الفترة (${num(L.length)} طلب). المبيعات من غير الطلبات الملغية.</p>`};
 // ===== Backup =====
 const backup=async btn=>{btn.disabled=true;const t0=btn.textContent;btn.textContent='جاري التجهيز...';try{const out={app:'pyramids',at:new Date().toISOString()};for(const c of ['orders','products','services','settings','users','adminTokens']){try{const s=await db.collection(c).get();out[c]=s.docs.map(d=>({_id:d.id,...JSON.parse(JSON.stringify(d.data(),(k,v)=>v&&typeof v.toDate=='function'?v.toDate().toISOString():v))}))}catch(e){out[c]={error:String(e.code||e)}}}
 const blob=new Blob([JSON.stringify(out,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pyramids-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('النسخة الاحتياطية اتحملت ✅')}catch(e){toast('محصلش تحميل، جرّب تاني')}btn.disabled=false;btn.textContent=t0};
