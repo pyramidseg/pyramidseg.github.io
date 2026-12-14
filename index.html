@@ -862,6 +862,20 @@ if('serviceWorker' in navigator&&location.protocol=='https:')addEventListener('l
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act=shopheat]');if(!b)return;e.stopImmediatePropagation();F.chip='heat';F.hp='all';F.q='';go('shop')},true);
 
+{const fN=()=>(F.chip!='all'?1:0)+(F.hp!='all'?1:0);
+const cnt=()=>{const g=$('#grid');return g?g.querySelectorAll('.pc').length:0};
+const sync=()=>{const n=fN(),b=$('#fcount');if(b)b.textContent=n?num(n):'';const fb=$('.fbtn');if(fb)fb.classList.toggle('on',!!n);const d=$('#fdone');if(d)d.textContent=(S.lang=='ar'?'اعرض ':'Show ')+num(cnt())+(S.lang=='ar'?' منتج':' items')};
+V.shop=()=>{const ar=S.lang=='ar',n=fN();return `<div class="fbar2"><button class="fbtn ${n?'on':''}" data-act="fsheet">${ic('sliders')}<span>${ar?'فلتر':'Filter'}</span><i id="fcount">${n?num(n):''}</i></button><span id="rcount"></span><select class="sel" id="sort" aria-label="${t('sort')}">${['pop','low','high'].map(x=>`<option value="${x}" ${F.sort==x?'selected':''}>${t(x)}</option>`).join('')}</select></div><div class="grid" id="grid"></div><p class="note">${t('sample')}</p>`};
+const fsheet=()=>{const ar=S.lang=='ar',brands=[...new Set(P.map(p=>p.b))];
+const ch=(v,l,i)=>`<button class="chip" data-act="chip" data-v="${esc(v)}" aria-pressed="${F.chip==v}">${i?ic(i):''}${esc(l)}</button>`;
+open(`${sheetHead(ar?'فلتر':'Filter')}<div class="fsec"><span class="lab">${ar?'النوع':'Type'}</span><div class="fgrp">${ch('all',t('all'))}${ch('inv',t('inv'),'bolt')}${ch('heat',t('heat'),'fire')}${ch('deal',ar?'عروض':'Deals','tag')}${ch('fav',t('favs'),'heart')}</div></div>
+<div class="fsec"><span class="lab">${ar?'الماركة':'Brand'}</span><div class="fgrp">${brands.map(b=>ch('b:'+b,b)).join('')}</div></div>
+<div class="fsec"><span class="lab">${t('power')}</span><div class="fgrp">${[['all',t('all')],...[1.5,2.25,3,5].map(h=>[h,num(h)+' '+t('hp')])].map(([v,l])=>`<button class="chip" data-act="hp" data-v="${v}" aria-pressed="${String(F.hp)==String(v)}">${l}</button>`).join('')}</div></div>
+<div class="ffoot"><button class="btn ghost" data-act="fclear">${ar?'مسح الكل':'Clear all'}</button><button class="btn" id="fdone" data-act="close"></button></div>`);sync()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act=fsheet],[data-act=fclear]');if(b){e.stopImmediatePropagation();if(b.dataset.act=='fsheet')fsheet();else{F.chip='all';F.hp='all';$$('[data-act=chip]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v=='all'));$$('[data-act=hp]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v=='all'));fillGrid();sync()}return}
+if(e.target.closest('[data-act=chip],[data-act=hp]'))setTimeout(sync,0)},true);
+document.addEventListener('click',e=>{if(e.target.closest('[data-act=chip],[data-act=hp]'))setTimeout(sync,0)});}
+
 view=views.includes(location.hash.slice(1))?location.hash.slice(1):'home';
 render();
 loadCatalog();
@@ -1001,5 +1015,19 @@ document.addEventListener('touchstart',e=>{const t=e.target;on=e.touches.length=
 document.addEventListener('touchmove',e=>{if(!on)return;const p=e.touches[0],dx=p.clientX-sx,dy=p.clientY-sy;if(!lock){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;lock=Math.abs(dx)>Math.abs(dy)*1.3?1:2}if(lock!==1)return;const a=app();if(!a)return;a.classList.add('drag');a.classList.remove('back');const m=dx*.5;a.style.transform=`translate3d(${m}px,0,0)`;a.style.opacity=String(1-Math.min(.35,Math.abs(dx)/900))},{passive:true});
 const rel=()=>{if(!on)return;on=false;const a=app();if(!a||lock!==1)return;a.classList.remove('drag');a.classList.add('back');a.style.transform='';a.style.opacity='';setTimeout(()=>a.classList.remove('back'),250)};
 document.addEventListener('touchend',rel,{passive:true});document.addEventListener('touchcancel',rel,{passive:true});}</script>
+<style id="filter">
+.fbar2{display:flex;align-items:center;gap:10px;margin:6px 0 12px}
+.fbtn{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:15px;color:var(--ink);cursor:pointer}
+.fbtn .ic{width:18px;height:18px}
+.fbtn.on{background:var(--ink);color:var(--card);border-color:transparent}
+.fbtn i{font-style:normal;min-width:20px;height:20px;border-radius:10px;background:var(--acc);color:#fff;font-size:12px;display:none;align-items:center;justify-content:center;padding:0 5px}
+.fbtn.on i{display:inline-flex}
+.fbar2 #rcount{flex:1;font-size:13px;color:var(--mut)}
+.fbar2 .sel{height:42px;border-radius:999px!important;padding:0 14px}
+.fsec{margin-top:16px}.fsec .lab{display:block;margin-bottom:10px}
+.fgrp{display:flex;flex-wrap:wrap;gap:8px}
+.ffoot{position:sticky;bottom:0;display:flex;gap:10px;margin-top:22px;padding:12px 0 calc(6px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--card) 30%)}
+.ffoot .btn{flex:1}.ffoot .btn.ghost{flex:.6}
+</style>
 </body>
 </html>
