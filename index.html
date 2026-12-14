@@ -887,6 +887,26 @@ const k=b.dataset.v;if(last&&last!==k){ind.classList.remove('jelly');void ind.of
 last=k;lastI=i};
 new MutationObserver(()=>requestAnimationFrame(()=>place(false))).observe(tabs,{childList:true});
 addEventListener('resize',()=>place(true));setTimeout(()=>place(true),60)}}</script>
+<style id="swipe">nav.tabs,nav.tabs .in2{touch-action:none;-webkit-user-select:none;user-select:none}</style>
+<script>{const tabs=document.getElementById('tabs'),nav=document.querySelector('nav.tabs');if(tabs&&nav){
+const btns=()=>[...tabs.querySelectorAll('button')],cur=()=>btns().findIndex(b=>b.getAttribute('aria-current')=='page');
+const buzz=()=>{try{const H=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics;if(H)H.impact({style:'LIGHT'});else if(navigator.vibrate)navigator.vibrate(8)}catch(e){}};
+const goI=i=>{const b=btns()[i];if(b){buzz();b.click()}};
+let sx=0,sy=0,st=0,ok=false;
+document.addEventListener('touchstart',e=>{if(e.touches.length!==1){ok=false;return}const t=e.target;ok=!t.closest('.rail,.chips,.brands,.days,.cats,.promos,.bento,nav.tabs,input,textarea,select')&&!document.querySelector('.ov.on')&&cur()>-1;const p=e.touches[0];sx=p.clientX;sy=p.clientY;st=Date.now()},{passive:true});
+document.addEventListener('touchend',e=>{if(!ok)return;ok=false;const p=e.changedTouches[0],dx=p.clientX-sx,dy=p.clientY-sy;if(Date.now()-st>800||Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;const rtl=document.documentElement.dir=='rtl',i=cur()+((dx>0)===rtl?1:-1);if(i>=0&&i<btns().length)goI(i)},{passive:true});
+let drag=false,moved=false,dx0=0;const ind=()=>nav.querySelector('.tabind');
+const near=x=>{let bi=0,bd=1e9;btns().forEach((b,i)=>{const r=b.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-x);if(d<bd){bd=d;bi=i}});return bi};
+nav.addEventListener('pointerdown',e=>{drag=true;moved=false;dx0=e.clientX});
+nav.addEventListener('pointermove',e=>{if(!drag)return;if(!moved&&Math.abs(e.clientX-dx0)>8)moved=true;if(!moved)return;const el=ind();if(!el)return;const nr=nav.getBoundingClientRect(),w=el.offsetWidth,b0=btns()[0];let x=Math.max(6,Math.min(nr.width-w-6,e.clientX-nr.left-w/2));el.style.transition='transform .12s ease-out,scale .2s';el.style.scale='1.12 .92';el.style.transform=`translate(${x}px,${b0.getBoundingClientRect().top-nr.top}px)`});
+const end=e=>{if(!drag)return;drag=false;const el=ind();if(el){el.style.transition='';el.style.scale=''}if(moved){const i=near(e.clientX);goI(i);moved=false}};
+nav.addEventListener('pointerup',end);nav.addEventListener('pointercancel',end);nav.addEventListener('pointerleave',e=>{if(drag&&moved)end(e)});
+}}</script>
+<style id="native">html.native [data-act=gsign],html.native [data-act=asign],html.native .ordiv{display:none!important}</style>
+<script>{const N=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());if(N){document.documentElement.classList.add('native');const P=Capacitor.Plugins||{};
+try{P.SplashScreen&&P.SplashScreen.hide()}catch(e){}
+document.addEventListener('click',e=>{const a=e.target.closest('a[target=_blank][href^="privacy"]');if(a){e.preventDefault();location.href=a.getAttribute('href');return}const b=e.target.closest('[data-act=quick],[data-act=dadd],[data-act=fav],[data-act=checkout]');if(b)try{P.Haptics&&P.Haptics.impact({style:'MEDIUM'})}catch(_){}},true);
+try{P.App&&P.App.addListener('backButton',()=>{if(document.querySelector('.ov.on')){const c=document.querySelector('#sheet [data-act=close]');c&&c.click()}else if(location.hash&&location.hash!=='#home')history.back();else P.App.exitApp()})}catch(e){}}}</script>
 <script>setTimeout(()=>{const s=document.getElementById('splash');if(s)s.classList.add('gone')},2500)</script>
 </body>
 </html>
