@@ -866,6 +866,27 @@ setTimeout(()=>$('#splash').classList.add('gone'),900);
 </script>
 <script>document.addEventListener('click',e=>{const b=e.target.closest('[data-act=theme]');if(!b)return;e.stopImmediatePropagation();const d=document.documentElement,dk=d.dataset.theme!=='dark';if(dk)d.dataset.theme='dark';else delete d.dataset.theme;document.querySelector('meta[name=theme-color]').content=dk?'#0B0F17':'#ffffff';try{localStorage.setItem('pyr-theme',dk?'dark':'light')}catch(_){}},true);if(document.documentElement.dataset.theme==='dark')document.querySelector('meta[name=theme-color]').content='#0B0F17';</script>
 <script>{const A=()=>{const a=document.getElementById('app');if(!a)return;a.classList.remove('anim');void a.offsetWidth;a.classList.add('anim');clearTimeout(A.t);A.t=setTimeout(()=>a.classList.remove('anim'),1100)};addEventListener('hashchange',A);setTimeout(A,2300)}</script>
+<style id="tabind">
+.tabind{position:absolute;left:0;top:0;border-radius:28px;background:var(--act);border:1px solid var(--glb);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 6px 16px -6px rgba(27,75,143,.45);pointer-events:none;opacity:0;transition:transform .55s cubic-bezier(.3,1.22,.45,1),width .45s cubic-bezier(.3,1.15,.45,1),height .3s,opacity .2s}
+.tabind.jelly{animation:jelly .6s cubic-bezier(.3,1.2,.4,1)}
+@keyframes jelly{0%{scale:1}25%{scale:1.14 .88}55%{scale:.96 1.04}80%{scale:1.02 .99}100%{scale:1}}
+nav.tabs button[aria-current=page]{background:transparent!important}
+nav.tabs button[aria-current=page] .ic{animation:tabpop .5s cubic-bezier(.3,1.5,.4,1)}
+@keyframes tabpop{0%{transform:scale(.7) translateY(4px)}60%{transform:scale(1.18) translateY(-2px)}100%{transform:none}}
+#app.anim.fromR>*{animation-name:slideR}#app.anim.fromL>*{animation-name:slideL}
+@keyframes slideR{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
+@keyframes slideL{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.tabind{transition:none}}
+</style>
+<script>{const nav=document.querySelector('nav.tabs'),tabs=document.getElementById('tabs');if(nav&&tabs){const ind=document.createElement('span');ind.className='tabind';nav.appendChild(ind);let last=null,lastI=-1;
+const place=instant=>{const bs=[...tabs.querySelectorAll('button')],b=tabs.querySelector('button[aria-current=page]');if(!b){ind.style.opacity=0;last=null;return}
+const nr=nav.getBoundingClientRect(),r=b.getBoundingClientRect(),i=bs.indexOf(b);if(instant)ind.style.transition='none';
+ind.style.opacity=1;ind.style.width=r.width+'px';ind.style.height=r.height+'px';ind.style.transform=`translate(${r.left-nr.left}px,${r.top-nr.top}px)`;
+if(instant){void ind.offsetWidth;ind.style.transition=''}
+const k=b.dataset.v;if(last&&last!==k){ind.classList.remove('jelly');void ind.offsetWidth;ind.classList.add('jelly');const a=document.getElementById('app');if(a&&lastI>-1){const rtl=document.dir=='rtl',fwd=i>lastI;a.classList.remove('fromL','fromR');a.classList.add((fwd!==rtl)?'fromR':'fromL');setTimeout(()=>a.classList.remove('fromL','fromR'),1100)}}
+last=k;lastI=i};
+new MutationObserver(()=>requestAnimationFrame(()=>place(false))).observe(tabs,{childList:true});
+addEventListener('resize',()=>place(true));setTimeout(()=>place(true),60)}}</script>
 <script>setTimeout(()=>{const s=document.getElementById('splash');if(s)s.classList.add('gone')},2500)</script>
 </body>
 </html>
