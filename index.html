@@ -699,7 +699,7 @@ const checkout=()=>{
    </div>
    <div class="err" id="cErr"></div>
    <button class="btn full">${t('placeOrder')} · ${money(x.tot)}</button>
-   <p class="note">${t('protoPay')}<br><a href="privacy.html" target="_blank" rel="noopener">${t('priv')}</a></p>
+   <p class="note">${t('protoPay')}<br><a href="privacy.html">${t('priv')}</a></p>
   </form>`);
 };
 
@@ -847,7 +847,7 @@ fbReady.then(d=>{if(!d)return;d.collection('settings').doc('contact').get().then
 const waNum=()=>{let n=String(CONTACT.wa||CONTACT.phone||'').replace(/\D/g,'');if(/^0\d{10}$/.test(n))n='2'+n;return n};
 const contactHTML=()=>{const c=CONTACT,ar=S.lang=='ar',wa=waNum();if(!c.phone&&!wa)return'';const hrs=ar?c.hours:(c.hoursEn||c.hours);
   return `<section class="sec"><div class="card ctc"><div><b>${t('cHelp')}</b><small>${esc(hrs||t('cSub'))}</small></div><div class="ctb">${c.phone?`<a class="btn ghost" href="tel:${esc(c.phone)}">${ic('phone')}${t('cCall')}</a>`:''}${wa?`<a class="btn wa" href="https://wa.me/${wa}" target="_blank" rel="noopener">${WAICON}${t('cWa')}</a>`:''}</div>${c.email?`<a class="more" href="mailto:${esc(c.email)}" dir="ltr">${esc(c.email)}</a>`:''}</div></section>`};
-const privLink=()=>`<p class="note"><a href="privacy.html" target="_blank" rel="noopener">${t('priv')}</a></p>`;
+const privLink=()=>`<p class="note"><a href="privacy.html">${t('priv')}</a></p>`;
 {const h=V.home,a=V.account,o=V.orders;V.home=()=>h().replace('<section class="sec"><div class="trust">',contactHTML()+'<section class="sec"><div class="trust">')+privLink();V.account=()=>a()+contactHTML()+privLink();V.orders=()=>o()+contactHTML()}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
   if(a=='adel')open(`${sheetHead(t('aDel'))}<p style="color:var(--mut);font-size:14px;margin-bottom:14px">${t('aDelS')}</p><div class="err" id="dErr"></div><button class="btn full" style="background:var(--acc)" data-act="adelok">${t('aDelOk')}</button>`);
