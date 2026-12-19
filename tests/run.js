@@ -53,6 +53,18 @@ group('Search (index.html)');
   check('empty search matches everything', matchQ(pipe, []));
 }
 
+// ---------------------------------------------------------------- AC size
+group('AC size calculator (index.html)');
+{
+  const { acSize, readArea } = load(INDEX, ['HPBTU', 'acSize', 'readArea']);
+  check('12 m² bedroom: 1.5 HP', acSize({ m2: 12 }).hp === 1.5);
+  check('20 m² room: 2.25 HP', acSize({ m2: 20 }).hp === 2.25);
+  check('22 m²: 2.25 HP, but 3 HP on a sunny top floor', acSize({ m2: 22 }).hp === 2.25 && acSize({ m2: 22, top: true, sun: true }).hp === 3);
+  check('100 m² hall: several units', acSize({ m2: 100 }).units === 3, acSize({ m2: 100 }));
+  check('bigger room never gets a smaller total', (() => { let last = 0; for (let m = 4; m <= 200; m++) { const r = acSize({ m2: m }), tot = r.units * r.hp; if (r.btu < last) return false; last = r.btu; if (!tot) return false; } return true; })());
+  check('area as "4 × 5", Arabic digits', readArea('4 × 5') === 20 && readArea('٢٠') === 20 && Number.isNaN(readArea('')));
+}
+
 // ---------------------------------------------------------------- images
 group('Image sizes (index.html)');
 {

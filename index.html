@@ -125,7 +125,7 @@ html.off .offbar{display:block}
 .prof small{display:block;color:var(--mut);font-size:13px}
 .orow{width:100%;margin-top:12px;display:flex;align-items:center;gap:10px;text-align:start;font:inherit;color:inherit}
 .orow .ic{color:var(--pri)}
-.orow b{flex:1}
+.orow b{flex:1}.orow b small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
 .orow span{color:var(--mut);font-size:13px}
 .orow .ic:last-child{color:var(--mut);width:18px}
 [dir=rtl] .orow .ic:last-child{transform:scaleX(-1)}
@@ -859,7 +859,8 @@ ${tile('shopinv','',acSvg(c0),ar?'انفرتر':'Inverter',ar?'وفّر في ا�
 ${tile('shopheat','',acSvg(c1,'30°'),ar?'بارد / ساخن':'Hot & cold',ar?'للصيف والشتا':'All seasons','warm')}
 ${tile('shopdeal','',acSvg(c0,'18°'),ar?'العروض':'Deals',ar?'خصومات لفترة محدودة':'Limited time','deal')}
 ${tile('go','parts',pt('remote'),ar?'قطع غيار':'Spare parts',ar?'ريموت، مواتير، فريون':'Remotes, motors, gas')}
-</div></section>
+</div>
+<button class="card orow" data-act="calc">${ic('snow')}<b>${t('czT')}<small>${t('czS')}</small></b>${ic('chev')}</button></section>
 <section class="sec"><div class="sh"><h2>${t('best')}</h2><button class="more" data-act="go" data-v="shop">${t('seeAll')}</button></div><div class="rail">${[...P].sort((a,b)=>(b.rv||0)-(a.rv||0)).slice(0,6).map(pcard).join('')}</div></section>`;
 };
 
@@ -1328,6 +1329,37 @@ if(txt){if(!b){b=document.createElement('span');b.className='stk';const im=c.que
 const da=document.querySelector('[data-act=dadd]');if(da){const p=find(da.dataset.id);if(oos(p)&&!da.disabled){da.disabled=true;da.textContent=ar?'نفذت الكمية':'Sold out'}}};
 new MutationObserver(()=>{if(!busy){busy=true;requestAnimationFrame(mark)}}).observe(document.getElementById('app'),{childList:true,subtree:true});
 new MutationObserver(()=>{if(!busy){busy=true;requestAnimationFrame(mark)}}).observe(document.getElementById('ov')||document.body,{childList:true,subtree:true});}
+
+// ===== AC size calculator =====
+// Rule of thumb for Egyptian homes: 750 BTU/h per square metre, +15% under the roof, +10% for
+// strong sun, +10% for a kitchen or open plan, and 600 BTU for every person after the second.
+Object.assign(T.ar,{czT:'محتاج تكييف كام حصان؟',czS:'احسبها في نص دقيقة',czArea:'مساحة الأوضة (متر مربع)',czPh:'مثلاً 4 × 5 = 20',czPpl:'كام شخص بيقعد فيها؟',czTop:'الدور الأخير',czSun:'شمس قوية أغلب اليوم',czOpen:'مفتوحة على مطبخ أو صالة',czGo:'احسب',czErr:'اكتب المساحة من 4 لـ 200 متر',czRes:'المناسب ليك',czMany:'المساحة دي محتاجة أكتر من جهاز:',czShow:'اعرض التكييفات المناسبة',czNote:'ده تقدير تقريبي. لو السقف عالي أو فيه إزاز كتير، كلّمنا أو احجز معاينة.',czAgain:'احسب تاني',czNone:'مفيش جهاز بالقدرة دي دلوقتي، كلّمنا وهنوفرهولك'});
+Object.assign(T.en,{czT:'What size AC do I need?',czS:'Find out in half a minute',czArea:'Room size (square metres)',czPh:'e.g. 4 × 5 = 20',czPpl:'How many people use it?',czTop:'Top floor',czSun:'Strong sun most of the day',czOpen:'Open to a kitchen or hall',czGo:'Calculate',czErr:'Enter a size from 4 to 200 m²',czRes:'Right for you',czMany:'A room this size needs more than one unit:',czShow:'Show matching ACs',czNote:'This is an estimate. With high ceilings or a lot of glass, contact us or book a visit.',czAgain:'Calculate again',czNone:'We have no unit of this size right now. Contact us and we will get it for you'});
+const HPBTU=[[1.5,12000],[2.25,18000],[3,24000],[4,30000],[5,36000]];
+const acSize=({m2,ppl=2,top,sun,open})=>{const btu=(m2*750+Math.max(0,ppl-2)*600)*(1+(top?.15:0)+(sun?.1:0)+(open?.1:0));
+  const max=HPBTU[HPBTU.length-1][1],units=Math.ceil(btu/max-.02)||1,each=btu/units;
+  // 5% slack, so a room just over the line is not pushed to the next size.
+  return {btu:Math.round(btu),units,hp:(HPBTU.find(x=>x[1]*1.05>=each)||HPBTU[HPBTU.length-1])[0]}};
+let CZ={m2:'',ppl:2,top:false,sun:false,open:false};
+const calcSheet=()=>open(`${sheetHead(t('czT'))}<form id="czForm" novalidate>
+  <label class="fld"><span>${t('czArea')}</span><input class="in" id="czM" type="text" inputmode="decimal" placeholder="${t('czPh')}" value="${esc(CZ.m2)}"></label>
+  <div class="row" style="margin-top:14px"><span class="lab" style="margin:0">${t('czPpl')}</span><div class="stp"><button type="button" data-act="czp" data-v="-1" aria-label="${t('dec')}">−</button><span id="czP">${num(CZ.ppl)}</span><button type="button" data-act="czp" data-v="1" aria-label="${t('inc')}">+</button></div></div>
+  ${[['top','czTop'],['sun','czSun'],['open','czOpen']].map(([k,l])=>`<label class="sw" style="color:var(--ink);font-size:15px;min-height:46px">${t(l)}<input type="checkbox" data-cz="${k}" ${CZ[k]?'checked':''}></label>`).join('')}
+  <div class="err" role="alert" id="czErr"></div><button class="btn full">${t('czGo')}</button></form>`);
+const calcResult=()=>{const r=acSize({...CZ,m2:+CZ.m2}),L=P.filter(p=>+p.hp==r.hp);
+  open(`${sheetHead(t('czRes'))}<div class="card" style="text-align:center">${r.units>1?`<p class="note" style="margin:0">${t('czMany')}</p>`:''}<div style="font-size:34px;font-weight:700;color:var(--pri)" role="status">${r.units>1?num(r.units)+' × ':''}${num(r.hp)} ${t('hp')}</div><small style="color:var(--mut)" dir="ltr">≈ ${num(Math.round(r.btu/500)*500)} BTU</small></div>
+  <p class="note" style="text-align:start">${t('czNote')}</p>
+  ${L.length?`<div class="rail">${L.slice(0,6).map(pcard).join('')}</div><button class="btn full" style="margin-top:12px" data-act="czshow" data-v="${r.hp}">${t('czShow')}</button>`:`<p style="font-weight:600">${t('czNone')}</p>`}
+  <button class="btn ghost full" style="margin-top:8px" data-act="calc">${t('czAgain')}</button>`)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act=calc],[data-act=czp],[data-act=czshow]');if(!b)return;const a=b.dataset.act;
+  if(a=='calc')calcSheet();
+  else if(a=='czp'){CZ.ppl=Math.max(1,Math.min(20,CZ.ppl+ +b.dataset.v));$('#czP').textContent=num(CZ.ppl)}
+  else{F.chip='all';F.q='';F.hp=+b.dataset.v;go('shop')}});
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.cz;if(k)CZ[k]=e.target.checked});
+// Accepts "20", "٢٠", "4.5" or "4 × 5".
+const readArea=s=>{const n=String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,]/g,'.').split(/[^\d.]+/).filter(Boolean).map(Number);return n.length==2?n[0]*n[1]:n.length==1?n[0]:NaN};
+document.addEventListener('submit',e=>{if(e.target.id!='czForm')return;e.preventDefault();const m=readArea($('#czM').value);
+  if(!(m>=4&&m<=200)){$('#czErr').textContent=t('czErr');$('#czM').focus();return}CZ.m2=String(Math.round(m*10)/10);calcResult()});
 
 // ===== Reviews (verified purchases only) =====
 // A review is written under the delivered order (orders/{id}/reviews/{productId}), which only
