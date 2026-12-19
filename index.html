@@ -228,6 +228,7 @@ textarea.in{height:auto;min-height:76px;padding:12px 14px}
 .sw input:checked::after{inset-inline-start:21px}
 .srow{display:flex;justify-content:space-between;padding:5px 0;font-size:14px;color:var(--mut)}
 .srow b{color:var(--ink);font-weight:600}
+.cpr{display:flex;gap:8px}.cpr .in{flex:1;min-width:0}.cpr .btn{height:50px;flex:none}
 .srow.tot{border-top:1px solid var(--line);margin-top:6px;padding-top:12px;font-size:17px;color:var(--ink);font-weight:700}
 .freebar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;margin-top:8px}
 .freebar i{display:block;height:100%;background:var(--ok);border-radius:3px}
@@ -940,7 +941,7 @@ V.track=()=>{
 <section class="card" style="margin-top:12px">${sn==-1?`<div class="err" style="margin:0">${t('cancelled')}</div>`:`<ol class="tl">${steps.map((s,i)=>`<li class="${i<sn?'tdone':i==sn?'tcur':''}"${i==sn?' aria-current="step"':''}><i>${i<=sn?ic('check'):''}</i><span>${s}</span></li>`).join('')}</ol>`}<p class="note" style="text-align:start;margin-top:10px">${t('trackLive')}</p></section>
 <section class="card" style="margin-top:12px"><span class="lab">${b?t('trackSvc'):t('trackItems')}</span>${b
   ?`<div class="srow"><span>${esc((SV.find(s=>s.id==o.svc)||{})[S.lang]||o.svcName||'')} × ${num(o.units)}</span><b>${money(o.tot)}</b></div>${when?`<div class="srow"><span>${t('trackWhen')}</span><b>${esc(when)}</b></div>`:''}`
-  :items+`${o.inst?`<div class="srow"><span>${t('instFee')}</span><b>${money(o.inst)}</b></div>`:''}<div class="srow"><span>${t('delivery')}</span><b>${o.del?money(o.del):t('free')}</b></div><div class="srow tot"><span>${t('total')}</span><span>${money(o.tot)}</span></div>`}</section>
+  :items+`${o.disc?`<div class="srow"><span>${t('cpD')} (${esc(o.coupon)})</span><b style="color:var(--ok)">−${money(o.disc)}</b></div>`:''}${o.inst?`<div class="srow"><span>${t('instFee')}</span><b>${money(o.inst)}</b></div>`:''}<div class="srow"><span>${t('delivery')}</span><b>${o.del?money(o.del):t('free')}</b></div><div class="srow tot"><span>${t('total')}</span><span>${money(o.tot)}</span></div>`}</section>
 ${rateCard(TR.id,o)}<button class="btn full" style="margin-top:12px" data-act="again" data-v="${esc(TR.id)}">${t(b?'agB':'agO')}</button><button class="btn ghost full" style="margin-top:8px" data-act="tshare" data-v="${esc(TR.id)}">${t('trackShare')}</button>${contactHTML()}`;
 };
 document.addEventListener('click',e=>{const ps=e.target.closest('[data-act=pshare]');if(ps){const p=find(ps.dataset.id);if(!p)return;const url=location.origin+location.pathname+'#p/'+encodeURIComponent(p.id),title=p[S.lang],text=title+' — '+money(p.price);if(navigator.share)navigator.share({title,text,url}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>toast(t('pCopied'))).catch(()=>toast(url));else toast(url);return}
@@ -1051,8 +1052,30 @@ const detail=id=>{
   if(p.rc)loadReviews(p.id);
 };
 
+// ===== Coupons =====
+// coupons/{CODE}: {type:'pct'|'amt', val, min, max, until, on}. The discount is on the products
+// only. firestore.rules repeats cpDisc, so an order with any other discount is refused.
+Object.assign(T.ar,{cpT:'كود خصم',cpPh:'اكتب الكود',cpGo:'طبّق',cpDel:'شيله',cpBad:'الكود ده مش صحيح أو خلص',cpMin:'الكود ده للطلبات من {x} أو أكتر (من غير التركيب والتوصيل)',cpMany:'كود الخصم بيشتغل لحد 6 أصناف في الطلب',cpD:'الخصم',cpOk:'الكود اتطبّق'});
+Object.assign(T.en,{cpT:'Discount code',cpPh:'Enter the code',cpGo:'Apply',cpDel:'Remove',cpBad:'This code is not valid or has ended',cpMin:'This code needs {x} or more of products',cpMany:'Discount codes work with up to 6 different items',cpD:'Discount',cpOk:'Code applied'});
+let CP=null;
+const cpDisc=(c,sub)=>{if(!c||!c.on||sub<(+c.min||0))return 0;const d=c.type=='pct'?Math.floor(sub*c.val/100):c.val;return Math.min(d,sub,+c.max>0?+c.max:d)};
+const cpWhy=(c,sub)=>!c||!c.on||new Date(c.until)<=new Date()?t('cpBad'):S.cart.length>6?t('cpMany'):sub<(+c.min||0)?t('cpMin').replace('{x}',money(c.min)):'';
+const coTotals=()=>{const x=cartTotals(),disc=CP&&!cpWhy(CP,x.sub)?cpDisc(CP,x.sub):0;return {...x,disc,tot:x.tot-disc}};
+const coSum=()=>{const x=coTotals();return `<div class="srow"><span>${t('subtotal')}</span><b>${money(x.sub)}</b></div>
+    ${x.disc?`<div class="srow"><span>${t('cpD')} (${esc(CP.id)})</span><b style="color:var(--ok)">−${money(x.disc)}</b></div>`:''}
+    ${x.inst?`<div class="srow"><span>${t('instFee')}</span><b>${money(x.inst)}</b></div>`:''}
+    <div class="srow"><span>${t('delivery')}</span><b>${x.del?money(x.del):t('free')}</b></div>
+    <div class="srow tot"><span>${t('total')}</span><span>${money(x.tot)}</span></div>`};
+const cpBox=()=>CP?`<div class="row"><b dir="ltr">${esc(CP.id)}</b><button type="button" class="more" data-act="cpdel">${t('cpDel')}</button></div>`:`<div class="cpr"><input class="in" id="cpIn" dir="ltr" autocapitalize="characters" autocomplete="off" maxlength="20" placeholder="${t('cpPh')}" aria-label="${t('cpT')}"><button type="button" class="btn ghost" data-act="cpgo">${t('cpGo')}</button></div>`;
+const cpPaint=()=>{const b=$('#cpBox');if(!b)return;b.innerHTML=cpBox();$('#coSum').innerHTML=coSum();$('#coBtn').textContent=t('placeOrder')+' · '+money(coTotals().tot)};
+const cpApply=async()=>{const i=$('#cpIn'),code=i.value.trim().toUpperCase(),er=$('#cpErr');er.textContent='';if(!/^[A-Z0-9]{3,20}$/.test(code)){er.textContent=t('cpBad');return}
+  const b=$('[data-act=cpgo]');b.disabled=true;let c;try{c=await fsGet('coupons/'+code)}catch(e){er.textContent=t('netErr');b.disabled=false;return}
+  const why=cpWhy(c,cartTotals().sub);if(why){er.textContent=why;b.disabled=false;return}CP=c;cpPaint();toast(t('cpOk'))};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act=cpgo],[data-act=cpdel]');if(!b)return;if(b.dataset.act=='cpgo')cpApply();else{CP=null;cpPaint()}});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='cpIn'){e.preventDefault();cpApply()}});
+
 const checkout=()=>{
-  const x=cartTotals();pay='cash';
+  const x=coTotals();pay='cash';
   open(`${sheetHead(t('checkout'))}
   <form id="coForm" novalidate>
    <div class="card"><span class="lab">${t('addr2')}</span>
@@ -1062,14 +1085,10 @@ const checkout=()=>{
     <label class="fld"><span>${t('addr')} *</span><input class="in" id="cAddr" autocomplete="street-address"></label>
    </div>
    <div class="card" style="margin-top:12px"><span class="lab">${t('pay')}</span><div class="pay">${[['cash','cash']].map(([m,i])=>`<button type="button" class="pm" data-act="pay" data-v="${m}" aria-pressed="${m=='cash'}"><span>${ic(i)}</span><div>${t(m)}<small>${t(m+'S')}</small></div></button>`).join('')}</div></div>
-   <div class="card" style="margin-top:12px">
-    <div class="srow"><span>${t('subtotal')}</span><b>${money(x.sub)}</b></div>
-    ${x.inst?`<div class="srow"><span>${t('instFee')}</span><b>${money(x.inst)}</b></div>`:''}
-    <div class="srow"><span>${t('delivery')}</span><b>${x.del?money(x.del):t('free')}</b></div>
-    <div class="srow tot"><span>${t('total')}</span><span>${money(x.tot)}</span></div>
-   </div>
+   <div class="card" style="margin-top:12px"><span class="lab">${t('cpT')}</span><div id="cpBox">${cpBox()}</div><div class="err" role="alert" id="cpErr"></div></div>
+   <div class="card" style="margin-top:12px" id="coSum">${coSum()}</div>
    <div class="err" role="alert" id="cErr"></div>
-   <button class="btn full">${t('placeOrder')} · ${money(x.tot)}</button>
+   <button class="btn full" id="coBtn">${t('placeOrder')} · ${money(x.tot)}</button>
    <p class="note">${t('protoPay')}<br><a href="privacy.html">${t('priv')}</a></p>
   </form>`);
 };
@@ -1144,14 +1163,14 @@ document.addEventListener('submit',e=>{
   }
   else if(f.id=='coForm'){
     if(!valid(['cName','cAddr'],'cPhone','cErr'))return;
-    const x=cartTotals(),no=genNo('TG');
-    const btn=f.querySelector('button.btn');const lbl=btn.textContent;btn.disabled=true;btn.textContent=t('sending');
+    const x=coTotals(),no=genNo('TG');
+    const btn=$('#coBtn');const lbl=btn.textContent;btn.disabled=true;btn.textContent=t('sending');
     const items=S.cart.map(c=>{const p=find(c.id);return p?{id:p.id,name:p.ar,price:p.price,q:c.q,inst:!!(c.inst&&p.hp),instPrice:c.inst&&p.hp?instPrice(p.hp):0}:null}).filter(Boolean);
-    submitOrder({no,type:'o',name:$('#cName').value.trim(),phone:$('#cPhone').value.replace(/\s/g,''),area:AREAS.ar[+$('#cArea').value],addr:$('#cAddr').value.trim(),pay,items,sub:x.sub,inst:x.inst,del:x.del,tot:x.tot,lang:S.lang})
-     .then(id=>{S.orders.unshift({id,status:0,type:'o',no,n:x.n,tot:x.tot});S.cart=[];save();render();doneSheet(t('orderedT'),t('orderNo'),no,id)})
+    submitOrder({no,type:'o',name:$('#cName').value.trim(),phone:$('#cPhone').value.replace(/\s/g,''),area:AREAS.ar[+$('#cArea').value],addr:$('#cAddr').value.trim(),pay,items,sub:x.sub,inst:x.inst,del:x.del,...(x.disc?{coupon:CP.id,disc:x.disc}:{}),tot:x.tot,lang:S.lang})
+     .then(id=>{S.orders.unshift({id,status:0,type:'o',no,n:x.n,tot:x.tot});S.cart=[];CP=null;save();render();doneSheet(t('orderedT'),t('orderNo'),no,id)})
      .catch(async er=>{
        // The server refused it: a price or stock changed since this phone loaded the catalogue.
-       if(er&&er.code=='permission-denied'){close();await loadCatalog();go('cart');toast(t('stChanged'),'x');return}
+       if(er&&er.code=='permission-denied'){close();CP=null;await loadCatalog();go('cart');toast(t('stChanged'),'x');return}
        $('#cErr').textContent=t('netErr');btn.disabled=false;btn.textContent=lbl});
   }
 });

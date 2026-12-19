@@ -58,13 +58,30 @@ service cloud.firestore {
       let it = d.items;
       let n = it.size();
       return d.keys().hasOnly(['no', 'type', 'name', 'phone', 'area', 'addr', 'pay', 'items',
-                               'sub', 'inst', 'del', 'tot', 'lang', 'uid', 'status', 'createdAt'])
+                               'sub', 'inst', 'del', 'tot', 'lang', 'uid', 'status', 'createdAt',
+                               'coupon', 'disc'])
         && d.pay == 'cash'
         && n >= 1 && n <= 10
         && d.sub * 10000000 + d.inst == cartSum(it, n)
         && d.sub is int && d.inst is int && d.inst >= 0 && d.inst < 10000000
         && d.del == (d.sub >= 10000 ? 0 : 150)
-        && d.tot == d.sub + d.inst + d.del;
+        && discOk(d)
+        && d.tot == d.sub + d.inst + d.del - d.get('disc', 0);
+    }
+
+    // The discount must be exactly what the coupon gives. The extra check leaves room for
+    // 6 lines (see "cart lines" below).
+    function discOk(d) {
+      return ('coupon' in d)
+        ? (d.coupon is string && d.coupon.matches('^[A-Z0-9]{3,20}$') && d.items.size() <= 6
+            && couponOk(get(/databases/$(database)/documents/coupons/$(d.coupon)).data, d.sub, d.disc))
+        : !('disc' in d);
+    }
+    function couponOk(c, sub, disc) {
+      let raw = c.type == 'pct' ? math.floor(sub * c.val / 100) : c.val;
+      let capped = (c.max > 0 && raw > c.max) ? c.max : raw;
+      return c.on == true && request.time < c.until && sub >= c.min
+        && disc == (capped > sub ? sub : capped);
     }
 
     function validBooking(d) {
@@ -118,6 +135,11 @@ service cloud.firestore {
     match /services/{id} {
       allow read: if true;
       allow write: if isAdmin();
+    }
+    // A code can be looked up by name; only admins can list them.
+    match /coupons/{code} {
+      allow get: if true;
+      allow list, write: if isAdmin();
     }
     match /settings/{id} {
       allow read: if true;

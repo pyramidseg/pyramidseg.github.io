@@ -78,6 +78,18 @@ group('Maintenance reminders (admin.html)');
   check('gas refill alone is not a service visit', phones([b('1', '2026-05-10', { svc: 'gas' })]) === '');
 }
 
+// ---------------------------------------------------------------- coupons
+group('Coupons (index.html)');
+{
+  const { cpDisc } = load(INDEX, ['cpDisc']);
+  const pct = { type: 'pct', val: 10, min: 1000, max: 2000, on: true };
+  check('10% of 5,555 is rounded down', cpDisc(pct, 5555) === 555);
+  check('capped at the maximum', cpDisc(pct, 50000) === 2000);
+  check('below the minimum: nothing', cpDisc(pct, 999) === 0);
+  check('fixed amount never goes below zero', cpDisc({ type: 'amt', val: 500, min: 0, max: 0, on: true }, 350) === 350);
+  check('switched off: nothing', cpDisc({ ...pct, on: false }, 5000) === 0);
+}
+
 // ---------------------------------------------------------------- images
 group('Image sizes (index.html)');
 {
