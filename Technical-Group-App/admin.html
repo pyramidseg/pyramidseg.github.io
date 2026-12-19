@@ -82,6 +82,7 @@ header h1 svg{width:34px;height:34px}
   <button data-tab="services">الخدمات</button>
   <button data-tab="promos">العروض</button>
   <button data-tab="contact">التواصل</button>
+  <button data-tab="clients">العملاء <span class="n" id="rvN"></span></button>
   <button data-tab="reports">التقارير</button>
 </nav>
 
@@ -163,6 +164,11 @@ header h1 svg{width:34px;height:34px}
    <button class="btn sm acc" style="margin-top:10px;width:100%">حفظ</button>
   </form>
 </main>
+<main class="wrap hide" id="pClients">
+  <div class="ptop"><h2>تقييمات العملاء</h2></div>
+  <p class="rem">دي تقييمات من ناس استلمت طلبها فعلاً. انشر الحلو والوحش، وارفض بس اللي فيه شتيمة أو بيانات شخصية.</p>
+  <div id="rvlist"><p class="rem">جاري التحميل...</p></div>
+</main>
 <main class="wrap hide" id="pServices">
   <div class="ptop"><h2>أسعار الخدمات</h2></div>
   <div class="sv" id="svlist"></div>
@@ -203,20 +209,20 @@ const ico=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 
 // المنتجات الأساسية (بتتنقل لقاعدة البيانات بزرار الاستيراد)
 const SEED=[
-{id:'p1',cat:'ac',b:'Sharp',hp:1.5,inv:1,heat:1,price:32999,old:35999,r:4.7,n:312,c:'#d9262c',ar:'شارب سبليت انفرتر 1.5 حصان بارد/ساخن',en:'Sharp Inverter Split 1.5 HP Cool/Heat',w:5},
-{id:'p2',cat:'ac',b:'Carrier',hp:2.25,inv:0,heat:0,price:28499,r:4.5,n:198,c:'#0057b8',ar:'كاريير أوبتيماكس 2.25 حصان بارد',en:'Carrier Optimax 2.25 HP Cool',w:5},
-{id:'p3',cat:'ac',b:'LG',hp:1.5,inv:1,heat:1,price:36999,r:4.8,n:421,c:'#a50034',ar:'إل جي دوال انفرتر 1.5 حصان',en:'LG Dual Inverter 1.5 HP',w:5},
-{id:'p4',cat:'ac',b:'Samsung',hp:2.25,inv:1,heat:1,price:47999,old:51999,r:4.8,n:156,c:'#1428a0',ar:'سامسونج ويند فري 2.25 حصان',en:'Samsung WindFree 2.25 HP',w:5},
-{id:'p5',cat:'ac',b:'Tornado',hp:1.5,inv:0,heat:0,price:21999,old:23499,r:4.3,n:540,c:'#e2231a',ar:'تورنيدو سبليت 1.5 حصان بارد',en:'Tornado Split 1.5 HP Cool',w:3},
-{id:'p6',cat:'ac',b:'Fresh',hp:3,inv:1,heat:1,price:49999,r:4.4,n:87,c:'#00a3e0',ar:'فريش سمارت انفرتر 3 حصان',en:'Fresh Smart Inverter 3 HP',w:5},
-{id:'p7',cat:'ac',b:'Midea',hp:2.25,inv:1,heat:1,price:34999,old:37499,r:4.5,n:233,c:'#0098d8',ar:'ميديا ميشن انفرتر 2.25 حصان',en:'Midea Mission Inverter 2.25 HP',w:5},
-{id:'p8',cat:'ac',b:'Carrier',hp:5,inv:0,heat:1,price:72999,r:4.6,n:64,c:'#0057b8',ar:'كاريير سبليت 5 حصان بارد/ساخن',en:'Carrier Split 5 HP Cool/Heat',w:5},
-{id:'r1',cat:'part',k:'remote',price:350,r:4.4,n:120,ar:'ريموت يونيفرسال لكل الماركات',en:'Universal AC remote'},
-{id:'r2',cat:'part',k:'pipe',price:1450,r:4.6,n:75,ar:'طقم مواسير نحاس 3 متر معزول',en:'Insulated copper pipe set, 3 m'},
-{id:'r3',cat:'part',k:'gas',price:1800,r:4.5,n:58,ar:'أسطوانة فريون R410A',en:'R410A refrigerant cylinder'},
-{id:'r4',cat:'part',k:'bracket',price:450,r:4.3,n:90,ar:'حامل وحدة خارجية مجلفن',en:'Galvanized outdoor bracket'},
-{id:'r5',cat:'part',k:'volt',price:650,r:4.7,n:210,ar:'جهاز حماية من تذبذب الكهرباء',en:'Voltage protector'},
-{id:'r6',cat:'part',k:'filter',price:250,r:4.2,n:66,ar:'طقم فلاتر هواء',en:'Air filter set'}
+{id:'p1',cat:'ac',b:'Sharp',hp:1.5,inv:1,heat:1,price:32999,old:35999,c:'#d9262c',ar:'شارب سبليت انفرتر 1.5 حصان بارد/ساخن',en:'Sharp Inverter Split 1.5 HP Cool/Heat',w:5},
+{id:'p2',cat:'ac',b:'Carrier',hp:2.25,inv:0,heat:0,price:28499,c:'#0057b8',ar:'كاريير أوبتيماكس 2.25 حصان بارد',en:'Carrier Optimax 2.25 HP Cool',w:5},
+{id:'p3',cat:'ac',b:'LG',hp:1.5,inv:1,heat:1,price:36999,c:'#a50034',ar:'إل جي دوال انفرتر 1.5 حصان',en:'LG Dual Inverter 1.5 HP',w:5},
+{id:'p4',cat:'ac',b:'Samsung',hp:2.25,inv:1,heat:1,price:47999,old:51999,c:'#1428a0',ar:'سامسونج ويند فري 2.25 حصان',en:'Samsung WindFree 2.25 HP',w:5},
+{id:'p5',cat:'ac',b:'Tornado',hp:1.5,inv:0,heat:0,price:21999,old:23499,c:'#e2231a',ar:'تورنيدو سبليت 1.5 حصان بارد',en:'Tornado Split 1.5 HP Cool',w:3},
+{id:'p6',cat:'ac',b:'Fresh',hp:3,inv:1,heat:1,price:49999,c:'#00a3e0',ar:'فريش سمارت انفرتر 3 حصان',en:'Fresh Smart Inverter 3 HP',w:5},
+{id:'p7',cat:'ac',b:'Midea',hp:2.25,inv:1,heat:1,price:34999,old:37499,c:'#0098d8',ar:'ميديا ميشن انفرتر 2.25 حصان',en:'Midea Mission Inverter 2.25 HP',w:5},
+{id:'p8',cat:'ac',b:'Carrier',hp:5,inv:0,heat:1,price:72999,c:'#0057b8',ar:'كاريير سبليت 5 حصان بارد/ساخن',en:'Carrier Split 5 HP Cool/Heat',w:5},
+{id:'r1',cat:'part',k:'remote',price:350,ar:'ريموت يونيفرسال لكل الماركات',en:'Universal AC remote'},
+{id:'r2',cat:'part',k:'pipe',price:1450,ar:'طقم مواسير نحاس 3 متر معزول',en:'Insulated copper pipe set, 3 m'},
+{id:'r3',cat:'part',k:'gas',price:1800,ar:'أسطوانة فريون R410A',en:'R410A refrigerant cylinder'},
+{id:'r4',cat:'part',k:'bracket',price:450,ar:'حامل وحدة خارجية مجلفن',en:'Galvanized outdoor bracket'},
+{id:'r5',cat:'part',k:'volt',price:650,ar:'جهاز حماية من تذبذب الكهرباء',en:'Voltage protector'},
+{id:'r6',cat:'part',k:'filter',price:250,ar:'طقم فلاتر هواء',en:'Air filter set'}
 ];
 const SV0=[{id:'install',price:1200,ar:'تركيب تكييف',en:'Installation'},{id:'maint',price:450,ar:'صيانة وكشف',en:'Maintenance'},{id:'clean',price:350,ar:'غسيل وتنظيف',en:'Deep cleaning'},{id:'gas',price:900,ar:'شحن فريون',en:'Gas refill'}];
 
@@ -310,7 +316,7 @@ const renderProducts=()=>{
 const watchProducts=()=>{unsub.push(db.collection('products').onSnapshot(s=>{products=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||0)-(b.order||0));renderProducts();if(!firstSnap)renderOrders()}))};
 let editImg=null;
 const editP=id=>{
-  const p=products.find(x=>x.id==id)||{cat:'ac',inv:1,heat:1,w:5,hp:1.5,r:4.5,n:0,c:'#1B4B8F',k:'remote'};
+  const p=products.find(x=>x.id==id)||{cat:'ac',inv:1,heat:1,w:5,hp:1.5,c:'#1B4B8F',k:'remote'};
   editImg=p.img||null;const isNew=!id;
   open(`<div class="shd"><h2>${isNew?'منتج جديد':'تعديل منتج'}</h2><button class="x" data-close>×</button></div>
   <form id="pform" novalidate data-id="${esc(id||'')}">
@@ -348,7 +354,7 @@ const saveP=async f=>{
   const btn=f.querySelector('.btn.acc');btn.disabled=true;btn.textContent='جاري الحفظ...';
   try{
     if(id)await db.collection('products').doc(id).update(d);
-    else{d.order=products.length?Math.max(...products.map(p=>p.order||0))+1:0;d.r=4.5;d.n=0;if(cat=='part')d.k='remote';await db.collection('products').add(d)}
+    else{d.order=products.length?Math.max(...products.map(p=>p.order||0))+1:0;if(cat=='part')d.k='remote';await db.collection('products').add(d)}
     close();toast('اتحفظ');
   }catch(e){$('#eErr').textContent='محصلش حفظ: '+(e.code||e.message);btn.disabled=false;btn.textContent='حفظ'}
 };
@@ -404,7 +410,7 @@ const notifLabel=()=>{const b=$('#notifBtn');if(b&&window.Notification&&Notifica
 // ===== Events =====
 document.addEventListener('click',e=>{
   const t=e.target.closest('button,[data-close]');if(!t)return;
-  if(t.dataset.tab){$$('#tabs button').forEach(b=>b.setAttribute('aria-current',b===t?'page':'false'));['orders','products','services','promos','contact','reports'].forEach(k=>$('#p'+k[0].toUpperCase()+k.slice(1)).classList.toggle('hide',k!=t.dataset.tab));window.scrollTo(0,0)}
+  if(t.dataset.tab){$$('#tabs button').forEach(b=>b.setAttribute('aria-current',b===t?'page':'false'));['orders','products','services','promos','contact','clients','reports'].forEach(k=>$('#p'+k[0].toUpperCase()+k.slice(1)).classList.toggle('hide',k!=t.dataset.tab));window.scrollTo(0,0)}
   else if(t.dataset.f){F[t.dataset.f]=t.dataset.v;renderFilters();renderOrders()}
   else if(t.dataset.st!==undefined&&t.dataset.id)setStatus(t.dataset.id,+t.dataset.st);
   else if(t.dataset.cancel){open(`<div class="shd"><h2>إلغاء الطلب؟</h2><button class="x" data-close>×</button></div><p style="color:var(--mut);margin-bottom:14px">العميل هيشوف إن الطلب اتلغى. تقدر ترجعه بعدين.</p><button class="btn red" style="width:100%" data-confirm-cancel="${esc(t.dataset.cancel)}">أيوه، إلغي الطلب</button>`)}
@@ -465,6 +471,24 @@ document.addEventListener('submit',async e=>{
   });
 })();
 
+// ===== Reviews =====
+// Customers write orders/{id}/reviews/{productId} (st 0 waiting, 1 published, 2 rejected).
+// Publishing copies it to pubReviews without the order id and updates the product's totals.
+let RVL=null;
+const loadRv=async()=>{try{const s=await db.collectionGroup('reviews').get();RVL=s.docs.map(d=>({ref:d.ref,key:d.ref.path,...d.data()})).sort((a,b)=>(a.st||0)-(b.st||0)||tsAt(b)-tsAt(a));renderRv()}catch(e){$('#rvlist').innerHTML=`<p class="rem">مقدرناش نحمّل التقييمات: ${esc(e.code||e.message)}</p>`}};
+const tsAt=x=>x.at&&x.at.toDate?+x.at.toDate():0;
+const renderRv=()=>{const w=RVL.filter(x=>!x.st).length;$('#rvN').textContent=w?num(w):'';
+  $('#rvlist').innerHTML=RVL.length?RVL.slice(0,100).map(x=>{const p=products.find(y=>y.id==x.pid),s=Math.max(0,Math.min(5,+x.s||0));
+    return `<div class="rcard"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(x.n||'عميل')}</b><span style="color:#E0A000" aria-label="${s} نجوم">${'★'.repeat(s)}${'☆'.repeat(5-s)}</span></div><p class="rem">${esc(p?p.ar:'منتج محذوف')}</p>${x.t?`<p style="margin:6px 0;overflow-wrap:anywhere">${esc(x.t)}</p>`:''}
+    <div class="acts">${x.st==1?`<span class="stkb">منشور</span><button class="btn sm ghost" data-rv="0" data-k="${esc(x.key)}">شيله من الموقع</button>`:`${p?`<button class="btn sm" data-rv="1" data-k="${esc(x.key)}">انشر</button>`:''}${x.st==2?'<span class="stkb out">مرفوض</span>':`<button class="btn sm red" data-rv="2" data-k="${esc(x.key)}">ارفض</button>`}`}</div></div>`}).join(''):'<p class="rem">لسه مفيش تقييمات. العميل بيلاقي زرار التقييم في صفحة الطلب بعد ما يتسلّم.</p>'};
+const setRv=async(key,st)=>{const x=RVL.find(y=>y.key==key);if(!x)return;const was=x.st==1,now=st==1,inc=firebase.firestore.FieldValue.increment;
+  try{const b=db.batch(),p=products.find(y=>y.id==x.pid);
+    if(now&&!was){const pr=db.collection('pubReviews').doc();b.set(pr,{pid:x.pid,s:x.s,t:x.t||'',n:x.n||'',at:x.at});b.update(x.ref,{st,pub:pr.id});if(p)b.update(db.collection('products').doc(p.id),{rvS:inc(x.s),rvN:inc(1)})}
+    else if(was&&!now){if(x.pub)b.delete(db.collection('pubReviews').doc(x.pub));b.update(x.ref,{st,pub:null});if(p)b.update(db.collection('products').doc(p.id),{rvS:inc(-x.s),rvN:inc(-1)})}
+    else b.update(x.ref,{st});
+    await b.commit();toast(now?'اتنشر التقييم':'تمام');await loadRv()}catch(e){toast('محصلش، جرّب تاني');renderRv()}};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-rv],[data-tab=clients]');if(!t)return;
+  if(t.dataset.tab)loadRv();else{t.disabled=true;setRv(t.dataset.k,+t.dataset.rv)}});
 // ===== Stock =====
 const adjustStock=async(id,prev,st)=>{try{const o=orders.find(x=>x.id==id);if(!o||o.type=='b')return;const was=prev>=1,now=st>=1;if(was==now)return;const sign=now?-1:1;const b=db.batch();let n=0;
 (o.items||[]).forEach(i=>{const p=products.find(x=>x.id==i.id);if(!p||p.stock==null)return;b.update(db.collection('products').doc(p.id),{stock:firebase.firestore.FieldValue.increment(sign*(+i.q||1))});n++});
@@ -523,7 +547,7 @@ rpanel.innerHTML=`<div class="ptop"><h2>التقارير</h2><button class="btn 
 <div class="rcard"><h3>المخزن قرّب يخلص</h3>${lowS.length?lowS.map(p=>`<div class="rrow"><span class="rn">${esc(p.ar)}</span><span class="stkb ${+p.stock<=0?'out':'lo'}">${+p.stock<=0?'نفذ':'فاضل '+num(p.stock)}</span><button class="btn sm ghost" data-edit="${esc(p.id)}">تعديل</button></div>`).join(''):'<p class="rem">كل المنتجات اللي ليها مخزون كميتها كويسة ✅</p>'}</div>
 <p class="rem" style="margin-top:10px">التقرير محسوب من كل طلبات الفترة (${num(L.length)} طلب). المبيعات من غير الطلبات الملغية.</p>`};
 // ===== Backup =====
-const backup=async btn=>{btn.disabled=true;const t0=btn.textContent;btn.textContent='جاري التجهيز...';try{const out={app:'pyramids',at:new Date().toISOString()};for(const c of ['orders','products','services','settings','users','adminTokens']){try{const s=await db.collection(c).get();out[c]=s.docs.map(d=>({_id:d.id,...JSON.parse(JSON.stringify(d.data(),(k,v)=>v&&typeof v.toDate=='function'?v.toDate().toISOString():v))}))}catch(e){out[c]={error:String(e.code||e)}}}
+const backup=async btn=>{btn.disabled=true;const t0=btn.textContent;btn.textContent='جاري التجهيز...';try{const out={app:'pyramids',at:new Date().toISOString()};for(const c of ['orders','products','services','settings','users','adminTokens','pubReviews']){try{const s=await db.collection(c).get();out[c]=s.docs.map(d=>({_id:d.id,...JSON.parse(JSON.stringify(d.data(),(k,v)=>v&&typeof v.toDate=='function'?v.toDate().toISOString():v))}))}catch(e){out[c]={error:String(e.code||e)}}}
 const blob=new Blob([JSON.stringify(out,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pyramids-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('النسخة الاحتياطية اتحملت ✅')}catch(e){toast('محصلش تحميل، جرّب تاني')}btn.disabled=false;btn.textContent=t0};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-inv],[data-rp],#bkBtn,[data-tab=reports]');if(!t)return;
 if(t.dataset.inv){const o=orders.find(x=>x.id==t.dataset.inv);if(o)printInv(o)}
@@ -566,7 +590,7 @@ header h1>span{box-shadow:0 0 0 1px var(--line)}
 .tabs button[aria-current=page]{background:transparent!important;color:var(--pri)!important}
 .tind{position:absolute;z-index:0;top:4px;left:0;height:40px;border-radius:999px;background:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.14));box-shadow:inset 0 1px 1px light-dark(#fff,rgba(255,255,255,.3)),0 4px 14px -4px rgba(40,60,120,.3);transition:transform .32s cubic-bezier(.25,.8,.25,1),width .32s cubic-bezier(.25,.8,.25,1);pointer-events:none}
 .tabs .n{border-radius:999px;margin-inline-start:4px}
-@media(max-width:700px){.tabs{position:fixed;top:auto;bottom:calc(12px + env(safe-area-inset-bottom));left:0;right:0;padding:0 12px!important;display:flex;justify-content:center}.tabs .tin{width:100%;justify-content:space-between}.tabs button{padding:0 10px!important;font-size:13px;flex:1}main.wrap{padding-bottom:96px}.toast{bottom:90px!important}}
+@media(max-width:700px){.tabs{position:fixed;top:auto;bottom:calc(12px + env(safe-area-inset-bottom));left:0;right:0;padding:0 12px!important;display:flex;justify-content:center}.tabs .tin{width:100%;justify-content:space-between}.tabs button{padding:0 12px!important;font-size:13px;flex:1 0 auto}main.wrap{padding-bottom:96px}.toast{bottom:90px!important}}
 /* cards */
 .stat,.oc,.pr,.sv .card{background:var(--g2)!important;border:1px solid var(--g2b)!important;box-shadow:var(--g2s)!important;border-radius:24px!important}
 .stat{padding:16px}
@@ -614,7 +638,7 @@ const MOON='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor
 const isDark=()=>R.dataset.theme?R.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
 const lo=document.getElementById('logout');if(lo){const b=document.createElement('button');b.className='hb ico';b.type='button';b.setAttribute('aria-label','الوضع الليلي');const set=()=>{b.innerHTML=isDark()?SUN:MOON};set();b.onclick=()=>{const d=!isDark();R.dataset.theme=d?'dark':'light';try{localStorage.setItem('pyr-theme',R.dataset.theme)}catch(e){}set()};lo.parentNode.insertBefore(b,lo)}
 const nav=document.getElementById('tabs');if(nav){const tin=document.createElement('div');tin.className='tin';while(nav.firstChild)tin.appendChild(nav.firstChild);nav.appendChild(tin);const ind=document.createElement('span');ind.className='tind';tin.prepend(ind);
-const place=()=>{const b=tin.querySelector('button[aria-current=page]');if(!b){ind.style.opacity=0;return}ind.style.opacity=1;ind.style.width=b.offsetWidth+'px';ind.style.transform=`translateX(${b.offsetLeft}px)`};
+const place=()=>{const b=tin.querySelector('button[aria-current=page]');if(!b){ind.style.opacity=0;return}ind.style.opacity=1;ind.style.width=b.offsetWidth+'px';ind.style.transform=`translateX(${b.offsetLeft-ind.offsetLeft}px)`};
 new MutationObserver(()=>requestAnimationFrame(place)).observe(tin,{attributes:true,subtree:true,attributeFilter:['aria-current']});addEventListener('resize',place);setTimeout(place,50);setTimeout(place,600);if(window.ResizeObserver)new ResizeObserver(()=>place()).observe(tin);document.fonts&&document.fonts.ready.then(place);new MutationObserver(()=>setTimeout(place,30)).observe(document.getElementById('main'),{attributes:true,attributeFilter:['class']})}
 const admPush=async()=>{try{if(!('Notification' in window)||Notification.permission!=='granted'||!('serviceWorker' in navigator)||!window.firebase||!firebase.apps.length)return;const u=firebase.auth().currentUser;if(!u)return;if(!firebase.messaging){await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}const reg=await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;const tok=await firebase.messaging().getToken({serviceWorkerRegistration:reg});if(!tok||localStorage.getItem('pyr-admtok')===tok+u.uid)return;await firebase.firestore().collection('adminTokens').doc(tok).set({uid:u.uid,at:firebase.firestore.FieldValue.serverTimestamp(),ua:navigator.userAgent.slice(0,120)});localStorage.setItem('pyr-admtok',tok+u.uid)}catch(e){console.warn('admpush',e)}};
 document.addEventListener('click',e=>{if(e.target.closest('#notifBtn'))setTimeout(admPush,1500)});setInterval(admPush,8000);
