@@ -155,6 +155,9 @@ html.off .offbar{display:block}
 .pb{padding:9px 4px 2px;display:flex;flex-direction:column;gap:3px;flex:1}
 .rate{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mut)}
 .rate svg{width:13px;height:13px;fill:#F5B301;stroke:#F5B301}
+.stars{display:inline-flex;gap:1px}.stars i{display:flex;color:var(--line)}.stars svg{width:14px;height:14px;fill:currentColor}.stars i.on{color:#F5B301}
+.rvi{padding:10px 0;border-top:1px solid var(--line)}.rvi .row{justify-content:space-between}.rvi b{font-size:14px}.rvi p{margin:4px 0 0;font-size:14px;color:var(--mut);overflow-wrap:anywhere}
+.rvpick{display:flex;gap:6px;justify-content:center}.rvpick button{width:52px;height:52px;border:0;background:none;color:var(--line);display:grid;place-items:center}.rvpick svg{width:34px;height:34px;fill:currentColor}.rvpick button.on{color:#F5B301}
 .pc h3{font-size:14px;font-weight:600;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.8em}
 .meta{font-size:12px;color:var(--mut)}
 .prow{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;margin-top:auto;padding-top:6px}
@@ -378,7 +381,7 @@ body::before{animation:none!important;background:var(--grad)!important;backgroun
 .top{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .btn::after,.add::after,.mark::after{display:none!important}
 .pimg{background:var(--soft)!important}
-.pc .rate,.pc .meta{display:none}
+.pc .meta{display:none}
 .pc{border-radius:20px!important}
 .sbox label{border-radius:14px!important;height:48px}
 .mset{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
@@ -606,8 +609,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 
 const T={
 ar:{home:'الرئيسية',shop:'التكييفات',services:'احجز',parts:'قطع غيار',orders:'طلباتي',cart:'السلة',egp:'ج.م',deliver:'التوصيل إلى',
-search:'دوّر على تكييف أو قطعة غيار',best:'الأكثر مبيعاً',deals:'عروض النهارده',brands:'الماركات',all:'الكل',seeAll:'عرض الكل',favs:'المفضلة',
-hp:'حصان',inv:'انفرتر',std:'عادي',heat:'بارد/ساخن',cool:'بارد',added:'اتضاف للسلة',sort:'ترتيب',pop:'الأعلى تقييماً',low:'الأقل سعراً',high:'الأعلى سعراً',
+search:'دوّر على تكييف أو قطعة غيار',best:'منتجات مختارة',deals:'عروض النهارده',brands:'الماركات',all:'الكل',seeAll:'عرض الكل',favs:'المفضلة',
+hp:'حصان',inv:'انفرتر',std:'عادي',heat:'بارد/ساخن',cool:'بارد',added:'اتضاف للسلة',sort:'ترتيب',pop:'المقترح',low:'الأقل سعراً',high:'الأعلى سعراً',
 none:'مفيش نتائج، جرّب فلتر تاني',results:'منتج',withInst:'التركيب',warranty:'الضمان',years:'سنين',mode:'التشغيل',power:'القدرة',type:'النوع',brand:'الماركة',
 add:'أضف للسلة',close:'إغلاق',instNote:'حامل + مواسير لحد 3 متر',
 svcT:'احجز فني',svcS:'الفني هيكلمك يأكد قبل الزيارة',pickSvc:'نوع الخدمة',from:'من',units:'عدد الأجهزة',date:'اختار اليوم',slot:'الميعاد',where:'بيانات الزيارة',
@@ -624,8 +627,8 @@ s1:['استلام','تأكيد','شحن','توصيل'],s2:['استلام','تأ�
 pr:[['خصم لحد 15% على تكييفات الانفرتر','وفّر في الكهربا وفي السعر','تسوق دلوقتي'],['تركيب احترافي مع كل تكييف','بفنيين الشركة وضمان على التركيب','اختار تكييفك'],['صيانة وغسيل من 350 ج.م','احجز ميعادك في دقيقتين','احجز فني']],
 c:['تكييفات','انفرتر','تركيب','صيانة','غسيل','فريون','قطع غيار','عروض'],dec:'قلّل الكمية',inc:'زوّد الكمية',rmv:'شيل من السلة',langL:'اللغة: English',navL:'التنقل الرئيسي'},
 en:{home:'Home',shop:'ACs',services:'Book',parts:'Parts',orders:'Orders',cart:'Cart',egp:'EGP',deliver:'Deliver to',
-search:'Search ACs or spare parts',best:'Best sellers',deals:"Today's deals",brands:'Brands',all:'All',seeAll:'See all',favs:'Favorites',
-hp:'HP',inv:'Inverter',std:'Standard',heat:'Cool/Heat',cool:'Cool',added:'Added to cart',sort:'Sort',pop:'Top rated',low:'Lowest price',high:'Highest price',
+search:'Search ACs or spare parts',best:'Featured products',deals:"Today's deals",brands:'Brands',all:'All',seeAll:'See all',favs:'Favorites',
+hp:'HP',inv:'Inverter',std:'Standard',heat:'Cool/Heat',cool:'Cool',added:'Added to cart',sort:'Sort',pop:'Featured',low:'Lowest price',high:'Highest price',
 none:'No matches. Try another filter.',results:'products',withInst:'Installation',warranty:'Warranty',years:'yrs',mode:'Mode',power:'Capacity',type:'Type',brand:'Brand',
 add:'Add to cart',close:'Close',instNote:'Bracket + up to 3 m piping',
 svcT:'Book a technician',svcS:'The technician calls to confirm before the visit',pickSvc:'Service',from:'From',units:'Number of units',date:'Pick a day',slot:'Time',where:'Visit details',
@@ -647,22 +650,22 @@ c:['ACs','Inverter','Install','Service','Cleaning','Gas','Parts','Deals'],dec:'D
 // لتغيير صورة أي منتج: حط الصورة في فولدر images وضيف مثلاً img:'images/p1.jpg' جوه المنتج
 // To use a real photo: put it in an images folder and add img:'images/p1.jpg' to the product
 const P=[
-{id:'p1',img:'https://images.pexels.com/photos/38788452/pexels-photo-38788452.jpeg?auto=compress&cs=tinysrgb&w=600&h=480&fit=crop',b:'Sharp',hp:1.5,inv:1,heat:1,price:32999,old:35999,r:4.7,n:312,c:'#d9262c',ar:'شارب سبليت انفرتر 1.5 حصان بارد/ساخن',en:'Sharp Inverter Split 1.5 HP Cool/Heat',w:5},
-{id:'p2',img:'https://images.pexels.com/photos/39318564/pexels-photo-39318564.jpeg?auto=compress&cs=tinysrgb&w=600&h=480&fit=crop',b:'Carrier',hp:2.25,inv:0,heat:0,price:28499,r:4.5,n:198,c:'#0057b8',ar:'كاريير أوبتيماكس 2.25 حصان بارد',en:'Carrier Optimax 2.25 HP Cool',w:5},
-{id:'p3',img:'https://images.pexels.com/photos/6914713/pexels-photo-6914713.jpeg?auto=compress&cs=tinysrgb&w=600&h=480&fit=crop',b:'LG',hp:1.5,inv:1,heat:1,price:36999,r:4.8,n:421,c:'#a50034',ar:'إل جي دوال انفرتر 1.5 حصان',en:'LG Dual Inverter 1.5 HP',w:5},
-{id:'p4',img:'https://images.pexels.com/photos/14086132/pexels-photo-14086132.jpeg?auto=compress&cs=tinysrgb&w=600&h=480&fit=crop',b:'Samsung',hp:2.25,inv:1,heat:1,price:47999,old:51999,r:4.8,n:156,c:'#1428a0',ar:'سامسونج ويند فري 2.25 حصان',en:'Samsung WindFree 2.25 HP',w:5},
-{id:'p5',img:'https://images.unsplash.com/photo-1724488751821-1415f5cf4960?w=600&h=480&fit=crop&q=70&auto=format',b:'Tornado',hp:1.5,inv:0,heat:0,price:21999,old:23499,r:4.3,n:540,c:'#e2231a',ar:'تورنيدو سبليت 1.5 حصان بارد',en:'Tornado Split 1.5 HP Cool',w:3},
-{id:'p6',img:'https://images.unsplash.com/photo-1718203862467-c33159fdc504?w=600&h=480&fit=crop&q=70&auto=format',b:'Fresh',hp:3,inv:1,heat:1,price:49999,r:4.4,n:87,c:'#00a3e0',ar:'فريش سمارت انفرتر 3 حصان',en:'Fresh Smart Inverter 3 HP',w:5},
-{id:'p7',img:'https://images.pexels.com/photos/34887522/pexels-photo-34887522.jpeg?auto=compress&cs=tinysrgb&w=600&h=480&fit=crop',b:'Midea',hp:2.25,inv:1,heat:1,price:34999,old:37499,r:4.5,n:233,c:'#0098d8',ar:'ميديا ميشن انفرتر 2.25 حصان',en:'Midea Mission Inverter 2.25 HP',w:5},
-{id:'p8',img:'https://images.pexels.com/photos/8082565/pexels-photo-8082565.jpeg?auto=compress&cs=tinysrgb&w=600&h=480&fit=crop',b:'Carrier',hp:5,inv:0,heat:1,price:72999,r:4.6,n:64,c:'#0057b8',ar:'كاريير سبليت 5 حصان بارد/ساخن',en:'Carrier Split 5 HP Cool/Heat',w:5}
+{id:'p1',img:'https://images.pexels.com/photos/38788452/pexels-photo-38788452.jpeg?auto=compress&cs=tinysrgb&w=600&h=480&fit=crop',b:'Sharp',hp:1.5,inv:1,heat:1,price:32999,old:35999,c:'#d9262c',ar:'شارب سبليت انفرتر 1.5 حصان بارد/ساخن',en:'Sharp Inverter Split 1.5 HP Cool/Heat',w:5},
+{id:'p2',img:'https://images.pexels.com/photos/39318564/pexels-photo-39318564.jpeg?auto=compress&cs=tinysrgb&w=600&h=480&fit=crop',b:'Carrier',hp:2.25,inv:0,heat:0,price:28499,c:'#0057b8',ar:'كاريير أوبتيماكس 2.25 حصان بارد',en:'Carrier Optimax 2.25 HP Cool',w:5},
+{id:'p3',img:'https://images.pexels.com/photos/6914713/pexels-photo-6914713.jpeg?auto=compress&cs=tinysrgb&w=600&h=480&fit=crop',b:'LG',hp:1.5,inv:1,heat:1,price:36999,c:'#a50034',ar:'إل جي دوال انفرتر 1.5 حصان',en:'LG Dual Inverter 1.5 HP',w:5},
+{id:'p4',img:'https://images.pexels.com/photos/14086132/pexels-photo-14086132.jpeg?auto=compress&cs=tinysrgb&w=600&h=480&fit=crop',b:'Samsung',hp:2.25,inv:1,heat:1,price:47999,old:51999,c:'#1428a0',ar:'سامسونج ويند فري 2.25 حصان',en:'Samsung WindFree 2.25 HP',w:5},
+{id:'p5',img:'https://images.unsplash.com/photo-1724488751821-1415f5cf4960?w=600&h=480&fit=crop&q=70&auto=format',b:'Tornado',hp:1.5,inv:0,heat:0,price:21999,old:23499,c:'#e2231a',ar:'تورنيدو سبليت 1.5 حصان بارد',en:'Tornado Split 1.5 HP Cool',w:3},
+{id:'p6',img:'https://images.unsplash.com/photo-1718203862467-c33159fdc504?w=600&h=480&fit=crop&q=70&auto=format',b:'Fresh',hp:3,inv:1,heat:1,price:49999,c:'#00a3e0',ar:'فريش سمارت انفرتر 3 حصان',en:'Fresh Smart Inverter 3 HP',w:5},
+{id:'p7',img:'https://images.pexels.com/photos/34887522/pexels-photo-34887522.jpeg?auto=compress&cs=tinysrgb&w=600&h=480&fit=crop',b:'Midea',hp:2.25,inv:1,heat:1,price:34999,old:37499,c:'#0098d8',ar:'ميديا ميشن انفرتر 2.25 حصان',en:'Midea Mission Inverter 2.25 HP',w:5},
+{id:'p8',img:'https://images.pexels.com/photos/8082565/pexels-photo-8082565.jpeg?auto=compress&cs=tinysrgb&w=600&h=480&fit=crop',b:'Carrier',hp:5,inv:0,heat:1,price:72999,c:'#0057b8',ar:'كاريير سبليت 5 حصان بارد/ساخن',en:'Carrier Split 5 HP Cool/Heat',w:5}
 ];
 const R=[
-{id:'r1',img:'https://images.pexels.com/photos/21792101/pexels-photo-21792101.jpeg?auto=compress&cs=tinysrgb&w=600&h=480&fit=crop',k:'remote',price:350,r:4.4,n:120,ar:'ريموت يونيفرسال لكل الماركات',en:'Universal AC remote'},
-{id:'r2',img:'https://images.pexels.com/photos/28169591/pexels-photo-28169591.jpeg?auto=compress&cs=tinysrgb&w=600&h=480&fit=crop',k:'pipe',price:1450,r:4.6,n:75,ar:'طقم مواسير نحاس 3 متر معزول',en:'Insulated copper pipe set, 3 m'},
-{id:'r3',k:'gas',price:1800,r:4.5,n:58,ar:'أسطوانة فريون R410A',en:'R410A refrigerant cylinder'},
-{id:'r4',img:'https://images.pexels.com/photos/41253532/pexels-photo-41253532.jpeg?auto=compress&cs=tinysrgb&w=600&h=480&fit=crop',k:'bracket',price:450,r:4.3,n:90,ar:'حامل وحدة خارجية مجلفن',en:'Galvanized outdoor bracket'},
-{id:'r5',img:'https://images.pexels.com/photos/36272732/pexels-photo-36272732.jpeg?auto=compress&cs=tinysrgb&w=600&h=480&fit=crop',k:'volt',price:650,r:4.7,n:210,ar:'جهاز حماية من تذبذب الكهرباء',en:'Voltage protector'},
-{id:'r6',k:'filter',price:250,r:4.2,n:66,ar:'طقم فلاتر هواء',en:'Air filter set'}
+{id:'r1',img:'https://images.pexels.com/photos/21792101/pexels-photo-21792101.jpeg?auto=compress&cs=tinysrgb&w=600&h=480&fit=crop',k:'remote',price:350,ar:'ريموت يونيفرسال لكل الماركات',en:'Universal AC remote'},
+{id:'r2',img:'https://images.pexels.com/photos/28169591/pexels-photo-28169591.jpeg?auto=compress&cs=tinysrgb&w=600&h=480&fit=crop',k:'pipe',price:1450,ar:'طقم مواسير نحاس 3 متر معزول',en:'Insulated copper pipe set, 3 m'},
+{id:'r3',k:'gas',price:1800,ar:'أسطوانة فريون R410A',en:'R410A refrigerant cylinder'},
+{id:'r4',img:'https://images.pexels.com/photos/41253532/pexels-photo-41253532.jpeg?auto=compress&cs=tinysrgb&w=600&h=480&fit=crop',k:'bracket',price:450,ar:'حامل وحدة خارجية مجلفن',en:'Galvanized outdoor bracket'},
+{id:'r5',img:'https://images.pexels.com/photos/36272732/pexels-photo-36272732.jpeg?auto=compress&cs=tinysrgb&w=600&h=480&fit=crop',k:'volt',price:650,ar:'جهاز حماية من تذبذب الكهرباء',en:'Voltage protector'},
+{id:'r6',k:'filter',price:250,ar:'طقم فلاتر هواء',en:'Air filter set'}
 ];
 const SV=[
 {id:'install',i:'box',price:1200,ar:'تركيب تكييف',en:'Installation'},
@@ -697,7 +700,7 @@ const fsMany=async(col,ids)=>{if(!ids.length)return [];const base=FS.replace('ht
 // One document, or null when it does not exist (batchGet answers 200 either way, so no 404 in the console).
 const fsGet=async path=>{const i=path.lastIndexOf('/');return (await fsMany(path.slice(0,i),[path.slice(i+1)]))[0]||null};
 const STOCK=Object.fromEntries([...P,...R].filter(x=>x.img).map(x=>[x.id,x.img]));
-const norm=p=>({...p,img:p.img||STOCK[p.id]||'',price:+p.price||0,old:+p.old||0,r:+p.r||4.5,n:+p.n||0,c:p.c||'#174583',k:p.k||'remote',w:+p.w||1,hp:p.cat=='part'?0:(+p.hp||0)});
+const norm=p=>({...p,img:p.img||STOCK[p.id]||'',price:+p.price||0,old:+p.old||0,rv:+p.rvN>0?Math.round(p.rvS/p.rvN*10)/10:0,rc:Math.max(0,+p.rvN||0),c:p.c||'#174583',k:p.k||'remote',w:+p.w||1,hp:p.cat=='part'?0:(+p.hp||0)});
 // The catalogue is cached on the phone so the next visit shows the real products and
 // prices straight away; Firestore then refreshes it in the background.
 const CATK='pyr-cat';
@@ -813,7 +816,7 @@ const pcard=p=>{
   const off=p.old?Math.round((1-p.price/p.old)*100):0;
   return `<div class="pc" data-act="open" data-id="${esc(p.id)}">
   <div class="pimg">${pic(p)}${off?`<span class="off">-${num(off)}%</span>`:''}<button class="fav ${isFav(p.id)?'on':''}" data-act="fav" data-id="${esc(p.id)}" aria-label="${t('favs')}" aria-pressed="${isFav(p.id)}">${ic('heart')}</button></div>
-  <div class="pb"><div class="rate">${ic('star')}${num(p.r)} <span>(${num(p.n)})</span>${p.b?` · ${esc(p.b)}`:''}</div>
+  <div class="pb">${rateHTML(p)}
   <h3><button type="button" class="plink" data-act="open" data-id="${esc(p.id)}">${esc(p[S.lang])}</button></h3>
   ${p.b?`<div class="meta">${num(p.hp)} ${t('hp')} · ${p.inv?t('inv'):t('std')}</div>`:''}
   <div class="prow"><div class="price">${money(p.price)}${p.old?`<span class="old">${money(p.old)}</span>`:''}</div><button class="add" data-act="quick" data-id="${p.id}" aria-label="${t('add')}">${ic('plus')}</button></div></div></div>`;
@@ -857,7 +860,7 @@ ${tile('shopheat','',acSvg(c1,'30°'),ar?'بارد / ساخن':'Hot & cold',ar?'
 ${tile('shopdeal','',acSvg(c0,'18°'),ar?'العروض':'Deals',ar?'خصومات لفترة محدودة':'Limited time','deal')}
 ${tile('go','parts',pt('remote'),ar?'قطع غيار':'Spare parts',ar?'ريموت، مواتير، فريون':'Remotes, motors, gas')}
 </div></section>
-<section class="sec"><div class="sh"><h2>${t('best')}</h2><button class="more" data-act="go" data-v="shop">${t('seeAll')}</button></div><div class="rail">${[...P].sort((a,b)=>b.n-a.n).slice(0,6).map(pcard).join('')}</div></section>`;
+<section class="sec"><div class="sh"><h2>${t('best')}</h2><button class="more" data-act="go" data-v="shop">${t('seeAll')}</button></div><div class="rail">${[...P].sort((a,b)=>(b.rv||0)-(a.rv||0)).slice(0,6).map(pcard).join('')}</div></section>`;
 };
 
 V.parts=()=>`<div style="height:8px"></div><div class="grid">${R.map(pcard).join('')}</div><p class="note">${t('sample')}</p>`;
@@ -936,7 +939,7 @@ V.track=()=>{
 <section class="card" style="margin-top:12px"><span class="lab">${b?t('trackSvc'):t('trackItems')}</span>${b
   ?`<div class="srow"><span>${esc((SV.find(s=>s.id==o.svc)||{})[S.lang]||o.svcName||'')} × ${num(o.units)}</span><b>${money(o.tot)}</b></div>${when?`<div class="srow"><span>${t('trackWhen')}</span><b>${esc(when)}</b></div>`:''}`
   :items+`${o.inst?`<div class="srow"><span>${t('instFee')}</span><b>${money(o.inst)}</b></div>`:''}<div class="srow"><span>${t('delivery')}</span><b>${o.del?money(o.del):t('free')}</b></div><div class="srow tot"><span>${t('total')}</span><span>${money(o.tot)}</span></div>`}</section>
-<button class="btn ghost full" style="margin-top:12px" data-act="tshare" data-v="${esc(TR.id)}">${t('trackShare')}</button>${contactHTML()}`;
+${rateCard(TR.id,o)}<button class="btn ghost full" style="margin-top:12px" data-act="tshare" data-v="${esc(TR.id)}">${t('trackShare')}</button>${contactHTML()}`;
 };
 document.addEventListener('click',e=>{const ps=e.target.closest('[data-act=pshare]');if(ps){const p=find(ps.dataset.id);if(!p)return;const url=location.origin+location.pathname+'#p/'+encodeURIComponent(p.id),title=p[S.lang],text=title+' — '+money(p.price);if(navigator.share)navigator.share({title,text,url}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>toast(t('pCopied'))).catch(()=>toast(url));else toast(url);return}
   const b=e.target.closest('[data-act=track],[data-act=tshare]');if(!b)return;const id=b.dataset.v;if(!id)return;
@@ -979,7 +982,7 @@ const fillGrid=()=>{
   const g=$('#grid');if(!g)return;
   const words=normQ(F.q).split(' ').filter(Boolean),c=F.chip;
   let L=(words.length?[...P,...R]:P).filter(p=>(c=='all'||(c=='fav'&&isFav(p.id))||(c=='deal'&&p.old)||(c=='inv'&&p.inv)||(c=='heat'&&p.heat)||(c.startsWith('b:')&&p.b==c.slice(2)))&&(F.hp=='all'||p.hp==F.hp)&&matchQ(p,words));
-  L.sort((a,b)=>F.sort=='low'?a.price-b.price:F.sort=='high'?b.price-a.price:b.r-a.r);
+  L.sort((a,b)=>F.sort=='low'?a.price-b.price:F.sort=='high'?b.price-a.price:(b.rv||0)-(a.rv||0));
   $('#rcount').textContent=num(L.length)+' '+t('results');
   const ar=S.lang=='ar',clr=(F.q.trim()||c!='all'||F.hp!='all')?`<button class="btn ghost" data-act="sclear">${ar?'امسح البحث والفلتر':'Clear search and filters'}</button>`:'';
   g.innerHTML=L.length?L.map(pcard).join(''):`<div class="empty" style="grid-column:1/-1">${ic('search')}${t('none')}${clr}</div>`;
@@ -1024,7 +1027,7 @@ const detail=id=>{
   <div class="dbody">
    <span class="bchip">${isAC?esc(p.b):(ar?'قطع غيار':'Spare part')}</span>
    <h2>${esc(p[S.lang])}</h2>
-   <div class="rate">${ic('star')}${num(p.r)} <span>(${num(p.n)} ${ar?'تقييم':'reviews'})</span></div>
+   ${rateHTML(p,true)}
    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="price" style="font-size:24px">${money(p.price)}</span>${p.old?`<span class="old" style="display:inline;font-size:14px">${money(p.old)}</span><span style="background:#FDECEC;color:#B01C22;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px">${ar?'وفّر':'Save'} ${money(off)}</span>`:''}</div>
    ${isAC?`<div class="specs">
     <div class="spec">${ic('snow')}<span><small>${t('power')}</small><b>${num(p.hp)} ${t('hp')}</b></span></div>
@@ -1033,10 +1036,12 @@ const detail=id=>{
     <div class="spec">${ic('shield')}<span><small>${t('warranty')}</small><b>${num(p.w)} ${t('years')}</b></span></div>
    </div>
    <div class="card" style="background:var(--tint);border-color:transparent"><label class="sw" style="margin:0;color:var(--ink);font-size:15px;font-weight:600"><span>${t('withInst')} · <span style="color:var(--pri)">${money(instPrice(p.hp))}</span><small style="display:block;color:var(--mut);font-size:12px;font-weight:400">${t('instNote')}</small></span><input type="checkbox" id="dInst" checked></label></div>`:''}
+   ${p.rc?`<div id="rvBox" data-id="${esc(p.id)}"></div>`:''}
    <div class="feat"><div>${ic('truck')}${ar?'توصيل خلال يومين في القاهرة والجيزة':'Delivery in 2 days in Cairo and Giza'}</div><div>${ic('cash')}${ar?'كاش عند الاستلام أو تقسيط':'Cash on delivery or installments'}</div></div>
    ${/^https?:/.test(p.img||'')?`<p class="demo">${ar?'الصورة للتوضيح':'Illustrative photo'}</p>`:''}<p class="note" style="text-align:start;margin:0">${t('sample')}</p>
   </div>
   <div class="sbar"><div class="stp"><button data-act="dq" data-v="-1" aria-label="${t('dec')}">−</button><span id="dqV">${num(1)}</span><button data-act="dq" data-v="1" aria-label="${t('inc')}">+</button></div><button class="btn dark" style="flex:1" data-act="dadd" data-id="${p.id}">${ic('cart')}${t('add')}</button></div>`,true);
+  if(p.rc)loadReviews(p.id);
 };
 
 const checkout=()=>{
@@ -1323,6 +1328,45 @@ if(txt){if(!b){b=document.createElement('span');b.className='stk';const im=c.que
 const da=document.querySelector('[data-act=dadd]');if(da){const p=find(da.dataset.id);if(oos(p)&&!da.disabled){da.disabled=true;da.textContent=ar?'نفذت الكمية':'Sold out'}}};
 new MutationObserver(()=>{if(!busy){busy=true;requestAnimationFrame(mark)}}).observe(document.getElementById('app'),{childList:true,subtree:true});
 new MutationObserver(()=>{if(!busy){busy=true;requestAnimationFrame(mark)}}).observe(document.getElementById('ov')||document.body,{childList:true,subtree:true});}
+
+// ===== Reviews (verified purchases only) =====
+// A review is written under the delivered order (orders/{id}/reviews/{productId}), which only
+// admins can read. Approving it in the admin panel copies the stars, text and first name to
+// pubReviews and adds it to the product's rvS / rvN totals. The order id is never published:
+// anyone holding it can open the order.
+Object.assign(T.ar,{rvT:'تقييمات العملاء',rvN:'تقييم',rv1:'تقييم',rvAsk:'قيّم اللي اشتريته',rvAskS:'رأيك بيساعد غيرك يختار صح',rvDo:'قيّم',rvDone:'اتقيّم',rvStars:'كام نجمة؟',rvText:'رأيك (اختياري)',rvPh:'الجودة، التركيب، التوصيل...',rvSend:'ابعت التقييم',rvPick:'اختار عدد النجوم الأول',rvName:'هيظهر باسم "{x}" بعد ما نراجعه',rvThanks:'شكراً، تقييمك وصل وهيظهر بعد المراجعة',rvDup:'المنتج ده متقيّم قبل كده من الطلب ده',rvStar:'نجوم',rvCust:'عميل'});
+Object.assign(T.en,{rvT:'Customer reviews',rvN:'reviews',rv1:'review',rvAsk:'Rate your purchase',rvAskS:'Your opinion helps others choose',rvDo:'Rate',rvDone:'Rated',rvStars:'How many stars?',rvText:'Your opinion (optional)',rvPh:'Quality, installation, delivery...',rvSend:'Send review',rvPick:'Choose the stars first',rvName:'Will appear as "{x}" after we check it',rvThanks:'Thanks, your review arrived and will appear once checked',rvDup:'This product was already rated from this order',rvStar:'stars',rvCust:'Customer'});
+const RVK='pyr-rvd';let RVD=[];try{RVD=JSON.parse(localStorage.getItem(RVK)||'[]')}catch(e){}
+const rvMark=k=>{if(!RVD.includes(k)){RVD.push(k);try{localStorage.setItem(RVK,JSON.stringify(RVD))}catch(e){}}};
+const starRow=n=>`<span class="stars" role="img" aria-label="${num(n)} ${t('rvStar')}">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}">${ic('star')}</i>`).join('')}</span>`;
+const rateHTML=(p,long)=>p.rc?`<div class="rate">${ic('star')}${num(p.rv)} <span>(${num(p.rc)}${long?' '+t(p.rc==1?'rv1':'rvN'):''})</span></div>`:'';
+const rateCard=(id,o)=>{if(o.type=='b'||o.status!==3)return '';
+  const ids=[...new Set((o.items||[]).map(i=>i.id))];
+  return `<section class="card" style="margin-top:12px"><span class="lab" style="margin-bottom:2px">${t('rvAsk')}</span><p class="note" style="text-align:start;margin:0 0 6px">${t('rvAskS')}</p>${ids.map(pid=>{const it=o.items.find(i=>i.id==pid),p=find(pid);return `<div class="srow" style="align-items:center"><span>${esc(p?p[S.lang]:it.name)}</span>${RVD.includes(id+'/'+pid)?`<b style="color:var(--ok)">✓ ${t('rvDone')}</b>`:`<button class="more" data-act="rvopen" data-id="${esc(pid)}">${t('rvDo')}</button>`}</div>`}).join('')}</section>`};
+const loadReviews=async pid=>{try{
+  const r=await fetch(`${FS}:runQuery`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'pubReviews'}],where:{fieldFilter:{field:{fieldPath:'pid'},op:'EQUAL',value:{stringValue:pid}}},limit:30}})});
+  const L=(await r.json()).filter(x=>x.document).map(x=>fsDoc(x.document)).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  const box=$('#rvBox');if(!box||box.dataset.id!=pid||!L.length)return;
+  box.innerHTML=`<span class="lab">${t('rvT')}</span>${L.slice(0,10).map(x=>`<div class="rvi"><div class="row"><b>${esc(x.n||t('rvCust'))}</b>${starRow(+x.s||0)}</div>${x.t?`<p>${esc(x.t)}</p>`:''}</div>`).join('')}`}catch(e){console.warn('reviews',e)}};
+let rvS=0;
+const rvSheet=pid=>{if(!TR||!TR.o)return;const o=TR.o,it=(o.items||[]).find(i=>i.id==pid);if(!it)return;const p=find(pid);rvS=0;
+  const nm=String(o.name||'').trim().split(/\s+/)[0]||t('rvCust');
+  open(`${sheetHead(t('rvAsk'))}<form id="rvForm" novalidate data-id="${esc(pid)}"><p style="font-weight:600;margin:0 0 12px">${esc(p?p[S.lang]:it.name)}</p>
+   <span class="lab">${t('rvStars')}</span><div class="rvpick">${[1,2,3,4,5].map(i=>`<button type="button" data-act="rvstar" data-v="${i}" aria-pressed="false" aria-label="${num(i)} ${t('rvStar')}">${ic('star')}</button>`).join('')}</div>
+   <label class="fld"><span>${t('rvText')}</span><textarea class="in" id="rvTx" maxlength="400" placeholder="${t('rvPh')}"></textarea></label>
+   <p class="note" style="text-align:start">${esc(t('rvName').replace('{x}',nm))}</p><div class="err" role="alert" id="rvErr"></div><button class="btn full">${t('rvSend')}</button></form>`)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act=rvopen],[data-act=rvstar]');if(!b)return;
+  if(b.dataset.act=='rvopen'){rvSheet(b.dataset.id);return}
+  rvS=+b.dataset.v;$$('[data-act=rvstar]').forEach(x=>{x.classList.toggle('on',+x.dataset.v<=rvS);x.setAttribute('aria-pressed',+x.dataset.v==rvS)});$('#rvErr').textContent=''});
+document.addEventListener('submit',async e=>{const f=e.target;if(f.id!='rvForm')return;e.preventDefault();
+  if(!rvS){$('#rvErr').textContent=t('rvPick');return}
+  const id=TR.id,pid=f.dataset.id,key=id+'/'+pid,btn=f.querySelector('button.btn'),nm=String(TR.o.name||'').trim().split(/\s+/)[0].slice(0,30);btn.disabled=true;btn.textContent=t('sending');
+  const d=await fbReady;
+  try{if(!d)throw new Error('offline');
+    await d.collection('orders').doc(id).collection('reviews').doc(pid).set({pid,s:rvS,t:$('#rvTx').value.trim(),n:nm,lang:S.lang,st:0,at:firebase.firestore.FieldValue.serverTimestamp()});
+    rvMark(key);close();trPaint(id);toast(t('rvThanks'))}
+  catch(er){if(er&&er.code=='permission-denied'){rvMark(key);close();trPaint(id);toast(t('rvDup'),'x');return}
+    $('#rvErr').textContent=t('netErr');btn.disabled=false;btn.textContent=t('rvSend')}});
 
 view=routeOf(location.hash.slice(1))||'home';
 cachedCatalog();

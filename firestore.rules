@@ -92,6 +92,24 @@ service cloud.firestore {
         && (d.type == 'o' ? validPurchase(d) : validBooking(d));
     }
 
+    // ----- reviews -----
+    function hasProduct(it, i, pid) {
+      return it.size() > i && it[i].id == pid;
+    }
+    function validReview(id, pid, r) {
+      let o = get(/databases/$(database)/documents/orders/$(id)).data;
+      let it = o.items;
+      return o.type == 'o' && o.status == 3
+        && (hasProduct(it, 0, pid) || hasProduct(it, 1, pid) || hasProduct(it, 2, pid) || hasProduct(it, 3, pid)
+            || hasProduct(it, 4, pid) || hasProduct(it, 5, pid) || hasProduct(it, 6, pid) || hasProduct(it, 7, pid)
+            || hasProduct(it, 8, pid) || hasProduct(it, 9, pid))
+        && r.keys().hasOnly(['pid', 's', 't', 'n', 'lang', 'st', 'at'])
+        && r.pid == pid
+        && r.s is int && r.s >= 1 && r.s <= 5
+        && str(r.t, 2000) && str(r.n, 120) && r.lang in ['ar', 'en']
+        && r.st == 0 && r.at == request.time;
+    }
+
     // ----- catalogue -----
     match /products/{id} {
       allow read: if true;
@@ -122,6 +140,21 @@ service cloud.firestore {
           && exists(/databases/$(database)/documents/orders/$(id));
         allow read, delete: if isAdmin();
       }
+
+      // One review per product of a delivered order. Admins publish it to pubReviews.
+      match /reviews/{pid} {
+        allow create: if validReview(id, pid, request.resource.data);
+        allow read, update, delete: if isAdmin();
+      }
+    }
+    // The admin panel lists reviews across all orders.
+    match /{path=**}/reviews/{pid} {
+      allow read: if isAdmin();
+    }
+    // Published reviews: stars, text and first name only, never the order id.
+    match /pubReviews/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
     }
 
     // ----- customers -----
