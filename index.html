@@ -232,7 +232,7 @@ textarea.in{height:auto;min-height:76px;padding:12px 14px}
 .freebar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;margin-top:8px}
 .freebar i{display:block;height:100%;background:var(--ok);border-radius:3px}
 .oc{background:var(--card);border-radius:20px;border:1px solid var(--line);padding:14px;margin-bottom:12px}
-.oc .row{align-items:flex-start}
+.oc .row{align-items:flex-start}.oc .ofoot{justify-content:space-between;gap:12px}
 .kind{font-size:12px;font-weight:600;color:var(--pri);background:var(--tint);border-radius:8px;padding:2px 8px;display:inline-block}
 .oc .no{font-weight:700;font-size:16px;margin-top:4px}
 .oc .sub{font-size:13px;color:var(--mut)}
@@ -912,7 +912,7 @@ V.orders=()=>S.orders.length?`<div style="height:6px"></div>${S.orders.map(o=>{c
   <div class="sub">${o.type=='b'?esc((SV.find(s=>s.id==o.svc)||{})[S.lang]||'')+' · '+esc(o.when||''):num(o.n)+' '+t('results')}</div></div>
   <div class="price">${money(o.tot)}</div></div>
   ${o.status==-1?`<div class="err" style="margin-top:10px">${t('cancelled')}</div>`:`<div class="track">${st.map((s,i)=>`<div class="${i<=(o.status||0)?'on':''}"><i></i>${s}</div>`).join('')}</div>`}
-  ${o.id?`<button class="more tdet" data-act="track" data-v="${esc(o.id)}">${t('trackD')}</button>`:''}</div>`}).join('')}`
+  ${o.id?`<div class="row ofoot"><button class="more tdet" data-act="track" data-v="${esc(o.id)}">${t('trackD')}</button><button class="more tdet" data-act="again" data-v="${esc(o.id)}">${t(o.type=='b'?'agB':'agO')}</button></div>`:''}</div>`}).join('')}`
  :`<div class="empty">${ic('orders')}<b style="color:var(--ink);font-size:18px">${t('noOrders')}</b>${t('noOrdersS')}<button class="btn" data-act="go" data-v="shop">${t('shop')}</button></div>`;
 
 // ===== Order tracking page (#track/<orderId>) =====
@@ -941,7 +941,7 @@ V.track=()=>{
 <section class="card" style="margin-top:12px"><span class="lab">${b?t('trackSvc'):t('trackItems')}</span>${b
   ?`<div class="srow"><span>${esc((SV.find(s=>s.id==o.svc)||{})[S.lang]||o.svcName||'')} × ${num(o.units)}</span><b>${money(o.tot)}</b></div>${when?`<div class="srow"><span>${t('trackWhen')}</span><b>${esc(when)}</b></div>`:''}`
   :items+`${o.inst?`<div class="srow"><span>${t('instFee')}</span><b>${money(o.inst)}</b></div>`:''}<div class="srow"><span>${t('delivery')}</span><b>${o.del?money(o.del):t('free')}</b></div><div class="srow tot"><span>${t('total')}</span><span>${money(o.tot)}</span></div>`}</section>
-${rateCard(TR.id,o)}<button class="btn ghost full" style="margin-top:12px" data-act="tshare" data-v="${esc(TR.id)}">${t('trackShare')}</button>${contactHTML()}`;
+${rateCard(TR.id,o)}<button class="btn full" style="margin-top:12px" data-act="again" data-v="${esc(TR.id)}">${t(b?'agB':'agO')}</button><button class="btn ghost full" style="margin-top:8px" data-act="tshare" data-v="${esc(TR.id)}">${t('trackShare')}</button>${contactHTML()}`;
 };
 document.addEventListener('click',e=>{const ps=e.target.closest('[data-act=pshare]');if(ps){const p=find(ps.dataset.id);if(!p)return;const url=location.origin+location.pathname+'#p/'+encodeURIComponent(p.id),title=p[S.lang],text=title+' — '+money(p.price);if(navigator.share)navigator.share({title,text,url}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>toast(t('pCopied'))).catch(()=>toast(url));else toast(url);return}
   const b=e.target.closest('[data-act=track],[data-act=tshare]');if(!b)return;const id=b.dataset.v;if(!id)return;
@@ -1340,6 +1340,22 @@ if(txt){if(!b){b=document.createElement('span');b.className='stk';const im=c.que
 const da=document.querySelector('[data-act=dadd]');if(da){const p=find(da.dataset.id);if(oos(p)&&!da.disabled){da.disabled=true;da.textContent=ar?'نفذت الكمية':'Sold out'}}};
 new MutationObserver(()=>{if(!busy){busy=true;requestAnimationFrame(mark)}}).observe(document.getElementById('app'),{childList:true,subtree:true});
 new MutationObserver(()=>{if(!busy){busy=true;requestAnimationFrame(mark)}}).observe(document.getElementById('ov')||document.body,{childList:true,subtree:true});}
+
+// ===== Order again =====
+// Puts an old order's products back in the cart at today's prices, or opens the booking page
+// with the same service. The order is read again because the phone only keeps a summary.
+Object.assign(T.ar,{agO:'اطلب تاني',agB:'احجز تاني',agOk:'المنتجات رجعت للسلة بأسعار النهارده',agSome:'رجّعنا المتاح للسلة، وفي منتجات مش موجودة دلوقتي',agNone:'المنتجات دي مش متاحة دلوقتي',agErr:'مقدرناش نفتح الطلب، اتأكد من النت'});
+Object.assign(T.en,{agO:'Order again',agB:'Book again',agOk:"Items are back in your cart at today's prices",agSome:'We added what is available. Some items are gone',agNone:'These items are not available now',agErr:'Could not open the order. Check your connection'});
+const orderAgain=async id=>{
+  let o=TR&&TR.id==id&&TR.o;if(!o){try{o=await fsGet('orders/'+id)}catch(e){}}
+  if(!o){toast(t('agErr'),'x');return}
+  if(o.type=='b'){if(SV.some(s=>s.id==o.svc))svc.id=o.svc;svc.units=Math.max(1,Math.min(10,+o.units||1));go('services');return}
+  let got=0,miss=0;
+  (o.items||[]).forEach(i=>{const p=find(i.id),q=p?Math.min(Math.max(1,+i.q||1),stockRoom(p.id),10):0;if(!(q>=1)){miss++;return}if(q<+i.q)miss++;
+    const inst=!!(i.inst&&p.hp),c=S.cart.find(x=>x.id==p.id&&!!x.inst==inst);
+    if(c)c.q=Math.min(10,c.q+q);else if(S.cart.length<CARTN)S.cart.push({id:p.id,q,inst});else{miss++;return}got++});
+  if(!got){toast(t('agNone'),'x');return}save();go('cart');toast(t(miss?'agSome':'agOk'))};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act=again]');if(!b||b.disabled)return;b.disabled=true;orderAgain(b.dataset.v).finally(()=>{b.disabled=false})});
 
 // ===== AC size calculator =====
 // Rule of thumb for Egyptian homes: 750 BTU/h per square metre, +15% under the roof, +10% for
