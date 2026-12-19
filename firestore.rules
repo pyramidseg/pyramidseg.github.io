@@ -10,7 +10,8 @@ rules_version = '2';
 //   match the products/services documents, and totals that add up.
 // - An order can be read by its id (customers track orders this way, even logged
 //   out), but listing orders is only for admins or the signed-in owner.
-// - Only admins can change or delete orders.
+// - Only admins can change or delete orders, except that a customer can cancel an order
+//   that is not confirmed yet.
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -109,6 +110,15 @@ service cloud.firestore {
         && (d.type == 'o' ? validPurchase(d) : validBooking(d));
     }
 
+    // A customer may cancel, and change nothing else, while the order is still unconfirmed.
+    // Orders placed while signed in can only be cancelled by that account.
+    function customerCancels(id, before, after) {
+      return before.status == 0 && after.status == -1 && after.cby == 'c'
+        && after.diff(before).affectedKeys().hasOnly(['status', 'cby'])
+        && (!('uid' in before) || (request.auth != null && request.auth.uid == before.uid))
+        && (!('slotId' in before) || slotLinked(id, before));
+    }
+
     // ----- booking slots -----
     // slots/{date} holds public counters s0..s3. A customer may move a counter by one only in
     // the same write that creates (+1) or cancels (-1) a booking for that slot. slotLast/{date}
@@ -187,7 +197,8 @@ service cloud.firestore {
       // slotId is optional so a page opened before this feature can still book.
       allow create: if validOrder(request.resource.data)
         && (!('slotId' in request.resource.data) || slotLinked(id, request.resource.data));
-      allow update, delete: if isAdmin();
+      allow update: if isAdmin() || customerCancels(id, resource.data, request.resource.data);
+      allow delete: if isAdmin();
 
       // Push tokens a customer attaches to their order.
       match /tokens/{tok} {

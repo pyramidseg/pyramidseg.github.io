@@ -276,7 +276,7 @@ const renderOrders=(flashIds=[])=>{
     ${o.type=='b'?`<div style="font-size:14px"><b>${esc(o.svcName)}</b> · ${num(o.units)} جهاز<br>${esc(o.date)} · ${esc(o.slot)}</div>`
       :`<ul class="items">${(o.items||[]).map(i=>`<li>${esc(i.name)} × ${num(i.q)} — ${money(i.price*i.q)}${i.inst?` <span style="color:var(--ok)">+ تركيب</span>`:''}</li>`).join('')}</ul><div class="tm">المنتجات ${money(o.sub)}${o.inst?` · التركيب ${money(o.inst)}`:''} · التوصيل ${o.del?money(o.del):'مجاني'}${o.disc?` · خصم ${esc(o.coupon)} −${money(o.disc)}`:''}</div>`}
     <div class="acts"><a class="btn sm ghost" href="tel:${ph}">اتصال</a><a class="btn sm ghost" href="https://wa.me/${esc(wa)}?text=${wt}" target="_blank" rel="noopener">${o.status>0||o.status==-1?'بلّغ العميل واتساب':'واتساب'}</a><button class="btn sm ghost" type="button" data-inv="${oid}">🧾 فاتورة</button></div>
-    ${sn==-1?`<div style="display:flex;justify-content:space-between;align-items:center"><b style="color:var(--bad)">ملغي</b><button class="cx" data-st="0" data-id="${oid}" style="color:var(--pri)">استرجاع</button></div>`
+    ${sn==-1?`<div style="display:flex;justify-content:space-between;align-items:center"><b style="color:var(--bad)">${o.cby=='c'?'العميل لغاه':'ملغي'}</b><button class="cx" data-st="0" data-id="${oid}" style="color:var(--pri)">استرجاع</button></div>`
       :`<div class="stp">${st.map((s,i)=>`<button data-st="${i}" data-id="${oid}" aria-pressed="${sn==i}">${s}</button>`).join('')}</div><button class="cx" data-cancel="${oid}">إلغاء الطلب</button>`}
     </div>`}).join(''):`<div class="empty">مفيش طلبات هنا</div>`;
 };
@@ -303,7 +303,7 @@ const priceIssues=o=>{const w=[],n=v=>+v||0;
 const watchOrders=()=>{
   unsub.push(db.collection('orders').orderBy('createdAt','desc').limit(300).onSnapshot(snap=>{
     const fresh=[];
-    snap.docChanges().forEach(c=>{if(c.type=='added'&&!firstSnap&&!seen.has(c.doc.id))fresh.push(c.doc.id)});
+    snap.docChanges().forEach(c=>{if(c.type=='modified'&&c.doc.data().cby=='c'&&(orders.find(o=>o.id==c.doc.id)||{}).status===0)toast('عميل لغى طلبه: '+(c.doc.data().no||''));if(c.type=='added'&&!firstSnap&&!seen.has(c.doc.id))fresh.push(c.doc.id)});
     orders=snap.docs.map(d=>({id:d.id,...d.data()}));
     orders.forEach(o=>seen.add(o.id));
     renderStats();renderOrders(fresh);
@@ -319,7 +319,7 @@ if(b)return [`${h}حجزك رقم ${no} وصلنا وهنأكد معاك الم�
 return [`${h}طلبك رقم ${no} وصلنا وهنأكده معاك قريب.`,`${h}طلبك رقم ${no} اتأكد ✅ وبنجهزه دلوقتي.`,`${h}طلبك رقم ${no} في الطريق ليك 🚚`,`${h}طلبك رقم ${no} اتسلّم 🎉 شكراً إنك اخترت بيراميدز.`][s]||''};
 const PUSH_URL='https://script.google.com/macros/s/AKfycbx0mFB39sqErZV-3vxUDQ02lYPUd4t7AepODbzjWh9S7HFkxPoh8N1N5bGhrCnh51z9/exec';
 const pushNotify=async id=>{try{const tk=await auth.currentUser.getIdToken();const r=await fetch(PUSH_URL,{method:'POST',body:JSON.stringify({id,idToken:tk})}).then(x=>x.json());if(r&&r.ok&&r.sent>0)toast('📲 اتبعت إشعار لموبايل العميل');else if(r&&r.ok)toast('اتحدثت الحالة · العميل مش مفعّل الإشعارات، بلّغه واتساب')}catch(e){console.warn('push',e)}};
-const setStatus=async(id,st)=>{const cur=orders.find(o=>o.id==id)||{},prev=cur.status;if(prev===st)return;try{const b=db.batch();b.update(db.collection('orders').doc(id),{status:st});
+const setStatus=async(id,st)=>{const cur=orders.find(o=>o.id==id)||{},prev=cur.status;if(prev===st)return;try{const b=db.batch();b.update(db.collection('orders').doc(id),{status:st,...(cur.cby?{cby:firebase.firestore.FieldValue.delete()}:{})});
   // Cancelling a booking frees its slot; restoring it takes the slot again.
   if(/^\d{4}-\d{2}-\d{2}_[0-3]$/.test(cur.slotId||'')&&(prev==-1)!=(st==-1)){const [day,i]=cur.slotId.split('_');b.set(db.collection('slots').doc(day),{['s'+i]:firebase.firestore.FieldValue.increment(st==-1?-1:1),t:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})}
   await b.commit();adjustStock(id,prev,st);toast('اتحدثت الحالة');if(st>0||st==-1)pushNotify(id)}catch(e){toast('محصلش تحديث، جرّب تاني')}};
