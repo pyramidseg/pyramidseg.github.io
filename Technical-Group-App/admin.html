@@ -144,7 +144,7 @@ header h1 svg{width:34px;height:34px}
 .sv .card{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:14px}
 </style>
 <main class="wrap hide" id="pProducts">
-  <div class="ptop"><h2>المنتجات</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm ghost" id="demoImg">حط صور توضيحية للي ملهوش صورة</button><button class="btn sm ghost" id="seedBtn">استيراد المنتجات الأساسية</button><button class="btn sm acc" id="addP">+ منتج جديد</button></div></div>
+  <div class="ptop"><h2>المنتجات</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm ghost" id="stkBtn">📦 سجّل الكميات</button><button class="btn sm ghost" id="demoImg">حط صور توضيحية للي ملهوش صورة</button><button class="btn sm ghost" id="seedBtn">استيراد المنتجات الأساسية</button><button class="btn sm acc" id="addP">+ منتج جديد</button></div></div>
   <div class="plist" id="plist"><div class="empty">جاري التحميل...</div></div>
 </main>
 <main class="wrap hide" id="pPromos">
@@ -345,7 +345,8 @@ const editP=id=>{
 };
 const resize=f=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const m=600,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);ok(c.toDataURL('image/jpeg',.8))};im.onerror=no;im.src=URL.createObjectURL(f)});
 const saveP=async f=>{
-  const ar=$('#eAr').value.trim(),price=+$('#ePrice').value;
+  const ar=$('#eAr').value.trim(),price=Math.round(+$('#ePrice').value); // whole pounds: the order rules rely on it
+ 
   if(!ar||!price){$('#eErr').textContent='الاسم والسعر مطلوبين';return}
   const cat=$('#eCat').value,id=f.dataset.id;
   const u=$('#eUrl').value.trim();if(/^https?:\/\//.test(u))editImg=u;
@@ -471,6 +472,18 @@ document.addEventListener('submit',async e=>{
   });
 })();
 
+// ===== Quick stock entry =====
+const stockSheet=()=>open(`<div class="shd"><h2>الكميات في المخزن</h2><button class="x" data-close>×</button></div>
+  <p class="rem">اكتب الكمية الموجودة دلوقتي. الخانة الفاضية معناها "من غير حساب مخزون". الكمية بتنقص لوحدها لما تأكد الطلب، وبترجع لو اتلغى.</p>
+  <form id="stkForm" novalidate>${products.map(p=>`<label class="rrow" style="border-top:1px solid var(--line)"><span class="rn">${esc(p.ar)}</span><input class="in" style="width:92px;flex:none" type="number" inputmode="numeric" min="0" step="1" data-sid="${esc(p.id)}" data-was="${p.stock==null?'':esc(p.stock)}" value="${p.stock==null?'':esc(p.stock)}" aria-label="كمية ${esc(p.ar)}"></label>`).join('')}
+  <div class="err" id="stkErr"></div><button class="btn acc" style="width:100%;margin-top:12px">حفظ الكميات</button></form>`);
+document.addEventListener('click',e=>{if(e.target.closest('#stkBtn'))stockSheet()});
+document.addEventListener('submit',async e=>{const f=e.target;if(f.id!='stkForm')return;e.preventDefault();
+  // Only the boxes that were edited are written, so a sale confirmed meanwhile is not undone.
+  const ch=[...f.querySelectorAll('[data-sid]')].filter(i=>i.value.trim()!==i.dataset.was);
+  if(ch.some(i=>i.value.trim()!==''&&!/^\d+$/.test(i.value.trim()))){$('#stkErr').textContent='الكمية لازم رقم صحيح، من غير سالب';return}
+  if(!ch.length){close();return}const btn=f.querySelector('.btn');btn.disabled=true;
+  try{const b=db.batch();ch.forEach(i=>b.update(db.collection('products').doc(i.dataset.sid),{stock:i.value.trim()===''?null:+i.value}));await b.commit();close();toast(`اتحفظت كمية ${num(ch.length)} منتج`)}catch(er){$('#stkErr').textContent='محصلش حفظ، جرّب تاني';btn.disabled=false}});
 // ===== Reviews =====
 // Customers write orders/{id}/reviews/{productId} (st 0 waiting, 1 published, 2 rejected).
 // Publishing copies it to pubReviews without the order id and updates the product's totals.
