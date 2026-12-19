@@ -201,7 +201,7 @@ html.off .offbar{display:block}
 .day[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:color-mix(in srgb,var(--bg) 75%,transparent)}
 .day[aria-pressed=true] b{color:var(--bg)}
 .slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.slots .chip{width:100%;justify-content:center;border-radius:12px;height:44px}
+.slots .chip{width:100%;justify-content:center;border-radius:12px;height:44px}.slots .chip:disabled{opacity:.45;text-decoration:line-through}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .stp{display:flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:14px;padding:2px;background:var(--card)}
 .stp button{width:40px;height:40px;border-radius:12px;border:0;background:transparent;font-size:20px;color:var(--ink)}
@@ -724,9 +724,17 @@ const loadCatalog=async()=>{
     if(was.replace(/"at":\d+,/,'')!==now.replace(/"at":\d+,/,'')&&!$('#ov').classList.contains('on'))render();
   }catch(e){console.warn('catalog',e)}
 };
+// Counts a booking in or out of its slot. slots/{date} is public and holds only numbers;
+// slotLast/{date} ties the change to its order for the rules and is not readable.
+const slotMove=(b,d,id,slotId,by)=>{const [date,i]=slotId.split('_'),at=firebase.firestore.FieldValue.serverTimestamp();
+  b.set(d.collection('slots').doc(date),{['s'+i]:firebase.firestore.FieldValue.increment(by),t:at},{merge:true});
+  b.set(d.collection('slotLast').doc(date),{o:id,t:at});delete TAKEN[date]};
 const submitOrder=async o=>{
   const d=await fbReady;if(!d)throw new Error('offline');
-  const ref=await d.collection('orders').add({...o,...(auth&&auth.currentUser?{uid:auth.currentUser.uid}:{}),status:0,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  const ref=d.collection('orders').doc(),b=d.batch(),now=firebase.firestore.FieldValue.serverTimestamp();
+  b.set(ref,{...o,...(auth&&auth.currentUser?{uid:auth.currentUser.uid}:{}),status:0,createdAt:now});
+  if(o.slotId)slotMove(b,d,ref.id,o.slotId,1);
+  await b.commit();
   try{fetch('https://script.google.com/macros/s/AKfycbx0mFB39sqErZV-3vxUDQ02lYPUd4t7AepODbzjWh9S7HFkxPoh8N1N5bGhrCnh51z9/exec',{method:'POST',body:JSON.stringify({newOrder:ref.id})}).catch(()=>{})}catch(e){}
   return ref.id;
 };
@@ -875,7 +883,7 @@ V.services=()=>{
 <section class="sec" style="margin-top:12px"><span class="lab">${t('pickSvc')}</span><div class="svcs">${SV.map(x=>`<button class="svc" data-act="svc" data-v="${x.id}" aria-pressed="${svc.id==x.id}"><span class="rd"></span><span><b>${esc(x[S.lang])}</b><small>${sub[x.id]||''}</small></span><span class="pr">${money(x.price)}</span></button>`).join('')}</div></section>
 <section class="sec card"><div class="row"><span class="lab" style="margin:0">${t('units')}</span><div class="stp"><button type="button" data-act="units" data-v="-1" aria-label="${t('dec')}">−</button><span id="unitsV">${num(svc.units)}</span><button type="button" data-act="units" data-v="1" aria-label="${t('inc')}">+</button></div></div></section>
 <section class="sec card"><span class="lab">${t('date')}</span><div class="days">${dayList().map((d,i)=>`<button class="day" data-act="day" data-v="${i}" aria-pressed="${svc.day==i}">${d.toLocaleDateString(loc(),{weekday:'short'})}<b>${num(d.getDate())}</b>${d.toLocaleDateString(loc(),{month:'short'})}</button>`).join('')}</div>
-<span class="lab" style="margin-top:14px">${t('slot')}</span><div class="slots">${SLOTS[S.lang].map((l,i)=>`<button type="button" class="chip" data-act="slot" data-v="${i}" aria-pressed="${svc.slot==i}">${l}</button>`).join('')}</div></section>
+<span class="lab" style="margin-top:14px">${t('slot')}</span><div class="slots">${SLOTS[S.lang].map((l,i)=>`<button type="button" class="chip" data-act="slot" data-v="${i}" aria-pressed="${svc.slot==i}">${l}</button>`).join('')}</div><p class="note" id="slNote" role="status" style="text-align:start;margin:8px 0 0"></p></section>
 <form id="bookForm" novalidate><section class="sec card"><span class="lab">${t('where')}</span>
 <label class="fld"><span>${t('name')} *</span><input class="in" id="bName" autocomplete="name"></label>
 <label class="fld"><span>${t('phone')} *</span><input class="in" id="bPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="01xxxxxxxxx"></label>
@@ -972,6 +980,7 @@ const render=()=>{
   document.documentElement.style.setProperty('--th',$('#top').offsetHeight-2+'px');
   if(view=='shop')fillGrid();
   if(view=='orders')refreshOrders();
+  if(view=='services'){paintSlots();loadSlots()}
 };
 
 // Search: spelling-tolerant Arabic, Arabic or Latin digits, every word must match.
@@ -1130,6 +1139,7 @@ document.addEventListener('click',e=>{
     $$('[data-act=svc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==svc.id));
     $$('[data-act=slot]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v==svc.slot));
     $$('[data-act=day]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v==svc.day));
+    if(a=='day'){paintSlots();loadSlots()}
     $('#unitsV').textContent=num(svc.units);$('#bTot').textContent=money(SV.find(s=>s.id==svc.id).price*svc.units);
   }
   else if(a=='cq'){const c=S.cart[+el.dataset.i],room=stockRoom(c.id);if(+v>0&&room<1){toast(t('stMax'),'x');return}c.q=Math.max(1,Math.min(10,c.q+ +v));save();render()}
@@ -1156,12 +1166,15 @@ document.addEventListener('submit',e=>{
   if(f.id=='sform'){F.q=$('#sq').value;F.chip='all';F.hp='all';if(view!='shop')go('shop');else fillGrid();$('#sq').blur()}
   else if(f.id=='bookForm'){
     if(!valid(['bName','bAddr'],'bPhone','bErr'))return;
+    if(slotOff(svc.day,svc.slot)){$('#bErr').textContent=t('slPick');return}
     const s=SV.find(x=>x.id==svc.id),no=genNo('BK'),d=dayList()[svc.day],tot=s.price*svc.units,when=dstr(d)+' · '+SLOTS[S.lang][svc.slot];
     const btn=f.querySelector('button.btn');btn.disabled=true;btn.textContent=t('sending');
     const dd=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-    submitOrder({no,type:'b',name:$('#bName').value.trim(),phone:$('#bPhone').value.replace(/\s/g,''),area:AREAS.ar[+$('#bArea').value],addr:$('#bAddr').value.trim(),notes:$('#bNotes').value.trim(),svc:s.id,svcName:s.ar,units:svc.units,date:dd,slot:SLOTS.ar[svc.slot],tot,lang:S.lang})
+    submitOrder({no,type:'b',name:$('#bName').value.trim(),phone:$('#bPhone').value.replace(/\s/g,''),area:AREAS.ar[+$('#bArea').value],addr:$('#bAddr').value.trim(),notes:$('#bNotes').value.trim(),svc:s.id,svcName:s.ar,units:svc.units,date:dd,slot:SLOTS.ar[svc.slot],slotId:dd+'_'+svc.slot,tot,lang:S.lang})
      .then(id=>{S.orders.unshift({id,status:0,type:'b',no,svc:svc.id,when,tot});save();doneSheet(t('bookedT'),t('bookNo'),no,id)})
-     .catch(()=>{$('#bErr').textContent=t('netErr');btn.disabled=false;btn.textContent=t('confirmBook')});
+     .catch(async er=>{btn.disabled=false;
+       if(er&&er.code=='permission-denied'){await Promise.all([loadSlots(true),loadCatalog()]);const e2=$('#bErr');if(e2)e2.textContent=t('slGone');const b2=$('#bookForm button.btn');if(b2)b2.textContent=t('confirmBook');return}
+       $('#bErr').textContent=t('netErr');btn.textContent=t('confirmBook')});
   }
   else if(f.id=='coForm'){
     if(!valid(['cName','cAddr'],'cPhone','cErr'))return;
@@ -1361,6 +1374,23 @@ if(txt){if(!b){b=document.createElement('span');b.className='stk';const im=c.que
 const da=document.querySelector('[data-act=dadd]');if(da){const p=find(da.dataset.id);if(oos(p)&&!da.disabled){da.disabled=true;da.textContent=ar?'نفذت الكمية':'Sold out'}}};
 new MutationObserver(()=>{if(!busy){busy=true;requestAnimationFrame(mark)}}).observe(document.getElementById('app'),{childList:true,subtree:true});
 new MutationObserver(()=>{if(!busy){busy=true;requestAnimationFrame(mark)}}).observe(document.getElementById('ov')||document.body,{childList:true,subtree:true});}
+
+// ===== Booking slots =====
+// settings/booking.cap = {s0..s3}: bookings allowed per slot (missing = no limit, 0 = closed).
+// slots/{YYYY-MM-DD} = {s0..s3}: how many are booked.
+Object.assign(T.ar,{slFull:'اتملى',slPast:'فات',slNone:'مفيش مواعيد متاحة في اليوم ده، اختار يوم تاني',slPick:'اختار ميعاد متاح',slGone:'الميعاد ده لسه متاخد أو السعر اتغير. راجع الحجز وجرّب تاني'});
+Object.assign(T.en,{slFull:'Full',slPast:'Passed',slNone:'No times left on this day, please pick another',slPick:'Pick an available time',slGone:'That time was just taken or the price changed. Check the booking and try again'});
+const SLH=[9,12,15,18];let CAP=null;const TAKEN={};
+const dayKey=i=>{const d=dayList()[i];return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const slotOff=(day,i)=>{if(day==0&&new Date().getHours()>=SLH[i])return true;const c=CAP&&CAP['s'+i];return c!=null&&((TAKEN[dayKey(day)]||{})['s'+i]||0)>=c};
+const paintSlots=()=>{const L=$$('[data-act=slot]');if(!L.length)return;
+  if(slotOff(svc.day,svc.slot)){const f=[0,1,2,3].find(i=>!slotOff(svc.day,i));if(f!=null)svc.slot=f}
+  let free=0;L.forEach(b=>{const i=+b.dataset.v,off=slotOff(svc.day,i);if(!off)free++;b.disabled=off;b.setAttribute('aria-pressed',!off&&svc.slot==i);b.textContent=SLOTS[S.lang][i]+(off?' · '+t(svc.day==0&&new Date().getHours()>=SLH[i]?'slPast':'slFull'):'')});
+  $('#slNote').textContent=free?'':t('slNone')};
+const loadSlots=async force=>{try{
+  if(!CAP||force){const s=await fsGet('settings/booking');CAP=(s&&s.cap)||{}}
+  if(Object.keys(CAP).length){const k=dayKey(svc.day);if(!TAKEN[k]||force||Date.now()-TAKEN[k].at>30000)TAKEN[k]={...(await fsGet('slots/'+k)||{}),at:Date.now()}}
+  paintSlots()}catch(e){console.warn('slots',e)}};
 
 // ===== Compare two ACs =====
 Object.assign(T.ar,{cmB:'قارنه بتكييف تاني',cmT:'قارن بين تكييفين',cmPick:'قارن مع',cmPrice:'السعر',cmInst:'بالتركيب',cmRate:'التقييم',cmView:'شوفه',cmDiff:'الفروق متعلّمة'});

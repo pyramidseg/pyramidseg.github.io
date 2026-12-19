@@ -88,7 +88,7 @@ service cloud.firestore {
       let svc = /databases/$(database)/documents/services/$(d.svc);
       return d.keys().hasOnly(['no', 'type', 'name', 'phone', 'area', 'addr', 'notes', 'svc',
                                'svcName', 'units', 'date', 'slot', 'tot', 'lang', 'uid',
-                               'status', 'createdAt'])
+                               'status', 'createdAt', 'slotId'])
         && d.svc in ['install', 'maint', 'clean', 'gas']
         && d.units is int && d.units >= 1 && d.units <= 10
         && str(d.svcName, 200) && str(d.date, 10) && str(d.slot, 80) && (!('notes' in d) || str(d.notes, 2000))
@@ -107,6 +107,39 @@ service cloud.firestore {
         && (!('lang' in d) || d.lang in ['ar', 'en'])
         && d.tot is number && d.tot >= 0
         && (d.type == 'o' ? validPurchase(d) : validBooking(d));
+    }
+
+    // ----- booking slots -----
+    // slots/{date} holds public counters s0..s3. A customer may move a counter by one only in
+    // the same write that creates (+1) or cancels (-1) a booking for that slot. slotLast/{date}
+    // names that booking; it is never readable, because an order id opens the order.
+    function slotText(i) {
+      return {'0': '9 – 12 الصبح', '1': '12 – 3 الضهر', '2': '3 – 6 العصر', '3': '6 – 9 بالليل'}[i];
+    }
+    function slotLinked(id, d) {
+      let l = getAfter(/databases/$(database)/documents/slotLast/$(d.date)).data;
+      return d.slotId.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-3]$')
+        && d.slotId[0:10] == d.date
+        && d.slot == slotText(d.slotId[11:12])
+        && l.o == id && l.t == request.time;
+    }
+    // Note: "a ? b : c" crashes the emulator in checks that use getAfter; use && and || here.
+    function underCap(k, count) {
+      return !exists(/databases/$(database)/documents/settings/booking)
+        || count <= get(/databases/$(database)/documents/settings/booking).data.cap.get(k, 9999);
+    }
+    function slotMoved(day, before, after) {
+      let l = getAfter(/databases/$(database)/documents/slotLast/$(day)).data;
+      let o = getAfter(/databases/$(database)/documents/orders/$(l.o)).data;
+      let k = 's' + o.slotId[11:12];
+      let was = before.get(k, 0);
+      return l.t == request.time && after.t == request.time
+        && o.slotId[0:10] == day
+        && after.diff(before).affectedKeys().hasOnly([k, 't'])
+        && ((o.status == 0 && after[k] == was + 1 && underCap(k, after[k])
+              && !exists(/databases/$(database)/documents/orders/$(l.o)))
+            || (o.status == -1 && after[k] == was - 1
+              && get(/databases/$(database)/documents/orders/$(l.o)).data.status == 0));
     }
 
     // ----- reviews -----
@@ -151,7 +184,9 @@ service cloud.firestore {
       allow get: if true;
       allow list: if isAdmin()
         || (request.auth != null && resource.data.uid == request.auth.uid);
-      allow create: if validOrder(request.resource.data);
+      // slotId is optional so a page opened before this feature can still book.
+      allow create: if validOrder(request.resource.data)
+        && (!('slotId' in request.resource.data) || slotLinked(id, request.resource.data));
       allow update, delete: if isAdmin();
 
       // Push tokens a customer attaches to their order.
@@ -177,6 +212,19 @@ service cloud.firestore {
     match /pubReviews/{id} {
       allow read: if true;
       allow write: if isAdmin();
+    }
+
+    match /slots/{day} {
+      allow read: if true;
+      allow create: if isAdmin() || slotMoved(day, {}, request.resource.data);
+      allow update: if isAdmin() || slotMoved(day, resource.data, request.resource.data);
+      allow delete: if isAdmin();
+    }
+    match /slotLast/{day} {
+      allow read: if false;
+      allow create, update: if request.resource.data.keys().hasOnly(['o', 't'])
+        && request.resource.data.t == request.time
+        && getAfter(/databases/$(database)/documents/slots/$(day)).data.t == request.time;
     }
 
     // ----- customers -----

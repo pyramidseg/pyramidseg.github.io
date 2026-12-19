@@ -178,6 +178,14 @@ header h1 svg{width:34px;height:34px}
 <main class="wrap hide" id="pServices">
   <div class="ptop"><h2>أسعار الخدمات</h2></div>
   <div class="sv" id="svlist"></div>
+  <div class="ptop"><h2>مواعيد الحجز</h2></div>
+  <p class="rem">كام حجز تقدروا تعملوه في كل فترة في اليوم. لما العدد يكمل، الميعاد بيتقفل عند العملاء. فاضي = من غير حد، و0 = الفترة مقفولة. الحجوزات اللي اتعملت قبل الميزة دي مش محسوبة.</p>
+  <form class="card" id="capForm" novalidate style="margin-bottom:30px"><div class="g2">
+   <label class="fld"><span>9 – 12 الصبح</span><input class="in" name="s0" type="number" inputmode="numeric" min="0"></label>
+   <label class="fld"><span>12 – 3 الضهر</span><input class="in" name="s1" type="number" inputmode="numeric" min="0"></label>
+   <label class="fld"><span>3 – 6 العصر</span><input class="in" name="s2" type="number" inputmode="numeric" min="0"></label>
+   <label class="fld"><span>6 – 9 بالليل</span><input class="in" name="s3" type="number" inputmode="numeric" min="0"></label></div>
+   <div class="err" id="capErr"></div><button class="btn sm acc" style="margin-top:10px;width:100%">حفظ</button></form>
 </main>
 </div>
 
@@ -311,7 +319,10 @@ if(b)return [`${h}حجزك رقم ${no} وصلنا وهنأكد معاك الم�
 return [`${h}طلبك رقم ${no} وصلنا وهنأكده معاك قريب.`,`${h}طلبك رقم ${no} اتأكد ✅ وبنجهزه دلوقتي.`,`${h}طلبك رقم ${no} في الطريق ليك 🚚`,`${h}طلبك رقم ${no} اتسلّم 🎉 شكراً إنك اخترت بيراميدز.`][s]||''};
 const PUSH_URL='https://script.google.com/macros/s/AKfycbx0mFB39sqErZV-3vxUDQ02lYPUd4t7AepODbzjWh9S7HFkxPoh8N1N5bGhrCnh51z9/exec';
 const pushNotify=async id=>{try{const tk=await auth.currentUser.getIdToken();const r=await fetch(PUSH_URL,{method:'POST',body:JSON.stringify({id,idToken:tk})}).then(x=>x.json());if(r&&r.ok&&r.sent>0)toast('📲 اتبعت إشعار لموبايل العميل');else if(r&&r.ok)toast('اتحدثت الحالة · العميل مش مفعّل الإشعارات، بلّغه واتساب')}catch(e){console.warn('push',e)}};
-const setStatus=async(id,st)=>{const prev=(orders.find(o=>o.id==id)||{}).status;try{await db.collection('orders').doc(id).update({status:st});adjustStock(id,prev,st);toast('اتحدثت الحالة');if(st>0||st==-1)pushNotify(id)}catch(e){toast('محصلش تحديث، جرّب تاني')}};
+const setStatus=async(id,st)=>{const cur=orders.find(o=>o.id==id)||{},prev=cur.status;if(prev===st)return;try{const b=db.batch();b.update(db.collection('orders').doc(id),{status:st});
+  // Cancelling a booking frees its slot; restoring it takes the slot again.
+  if(/^\d{4}-\d{2}-\d{2}_[0-3]$/.test(cur.slotId||'')&&(prev==-1)!=(st==-1)){const [day,i]=cur.slotId.split('_');b.set(db.collection('slots').doc(day),{['s'+i]:firebase.firestore.FieldValue.increment(st==-1?-1:1),t:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})}
+  await b.commit();adjustStock(id,prev,st);toast('اتحدثت الحالة');if(st>0||st==-1)pushNotify(id)}catch(e){toast('محصلش تحديث، جرّب تاني')}};
 
 // ===== Products =====
 const renderProducts=()=>{
@@ -479,6 +490,11 @@ document.addEventListener('submit',async e=>{
   });
 })();
 
+// ===== Booking slots =====
+document.addEventListener('click',e=>{if(!e.target.closest('[data-tab=services]'))return;db.collection('settings').doc('booking').get().then(d=>{const c=(d.exists&&d.data().cap)||{};['s0','s1','s2','s3'].forEach(k=>$('#capForm').elements[k].value=c[k]??'')}).catch(()=>{$('#capErr').textContent='مقدرناش نحمّل المواعيد'})});
+document.addEventListener('submit',async e=>{const f=e.target;if(f.id!='capForm')return;e.preventDefault();const cap={};$('#capErr').textContent='';
+  for(const k of ['s0','s1','s2','s3']){const v=f.elements[k].value.trim();if(v==='')continue;if(!/^\d+$/.test(v)){$('#capErr').textContent='اكتب أرقام صحيحة بس';return}cap[k]=+v}
+  try{await db.collection('settings').doc('booking').set({cap});toast('اتحفظت المواعيد')}catch(x){$('#capErr').textContent='محصلش حفظ، جرّب تاني'}});
 // ===== Coupons =====
 let CPL=[];
 const cpDate=c=>c.until&&c.until.toDate?c.until.toDate():new Date(0);
