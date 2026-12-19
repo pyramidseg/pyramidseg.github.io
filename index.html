@@ -228,6 +228,7 @@ textarea.in{height:auto;min-height:76px;padding:12px 14px}
 .sw input:checked::after{inset-inline-start:21px}
 .srow{display:flex;justify-content:space-between;padding:5px 0;font-size:14px;color:var(--mut)}
 .srow b{color:var(--ink);font-weight:600}
+.cmp{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:14px;font-size:14px}.cmp th,.cmp td{padding:10px 6px;text-align:center;vertical-align:top;border-top:1px solid var(--line);overflow-wrap:anywhere}.cmp thead th,.cmp thead td{border-top:0;font-weight:600;font-size:13px}.cmp tbody th{text-align:start;font-weight:500;color:var(--mut);font-size:13px}.cmp tbody .df td{font-weight:700;color:var(--pri)}.cmp tr>:first-child{width:25%}.cmp .pimg{border-radius:14px;margin-bottom:6px}.cmp tfoot .btn{height:44px;padding:0 10px;width:100%}
 .cpr{display:flex;gap:8px}.cpr .in{flex:1;min-width:0}.cpr .btn{height:50px;flex:none}
 .srow.tot{border-top:1px solid var(--line);margin-top:6px;padding-top:12px;font-size:17px;color:var(--ink);font-weight:700}
 .freebar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;margin-top:8px}
@@ -1044,6 +1045,7 @@ const detail=id=>{
     <div class="spec">${ic('shield')}<span><small>${t('warranty')}</small><b>${num(p.w)} ${t('years')}</b></span></div>
    </div>
    <div class="card" style="background:var(--tint);border-color:transparent"><label class="sw" style="margin:0;color:var(--ink);font-size:15px;font-weight:600"><span>${t('withInst')} · <span style="color:var(--pri)">${money(instPrice(p.hp))}</span><small style="display:block;color:var(--mut);font-size:12px;font-weight:400">${t('instNote')}</small></span><input type="checkbox" id="dInst" checked></label></div>`:''}
+   ${isAC&&P.length>1?`<button class="btn ghost full" data-act="cmp" data-id="${esc(p.id)}">${t('cmB')}</button>`:''}
    ${p.rc?`<div id="rvBox" data-id="${esc(p.id)}"></div>`:''}
    <div class="feat"><div>${ic('truck')}${ar?'توصيل خلال يومين في القاهرة والجيزة':'Delivery in 2 days in Cairo and Giza'}</div><div>${ic('cash')}${ar?'كاش عند الاستلام أو تقسيط':'Cash on delivery or installments'}</div></div>
    ${/^https?:/.test(p.img||'')?`<p class="demo">${ar?'الصورة للتوضيح':'Illustrative photo'}</p>`:''}<p class="note" style="text-align:start;margin:0">${t('sample')}</p>
@@ -1359,6 +1361,20 @@ if(txt){if(!b){b=document.createElement('span');b.className='stk';const im=c.que
 const da=document.querySelector('[data-act=dadd]');if(da){const p=find(da.dataset.id);if(oos(p)&&!da.disabled){da.disabled=true;da.textContent=ar?'نفذت الكمية':'Sold out'}}};
 new MutationObserver(()=>{if(!busy){busy=true;requestAnimationFrame(mark)}}).observe(document.getElementById('app'),{childList:true,subtree:true});
 new MutationObserver(()=>{if(!busy){busy=true;requestAnimationFrame(mark)}}).observe(document.getElementById('ov')||document.body,{childList:true,subtree:true});}
+
+// ===== Compare two ACs =====
+Object.assign(T.ar,{cmB:'قارنه بتكييف تاني',cmT:'قارن بين تكييفين',cmPick:'قارن مع',cmPrice:'السعر',cmInst:'بالتركيب',cmRate:'التقييم',cmView:'شوفه',cmDiff:'الفروق متعلّمة'});
+Object.assign(T.en,{cmB:'Compare with another AC',cmT:'Compare two ACs',cmPick:'Compare with',cmPrice:'Price',cmInst:'With installation',cmRate:'Rating',cmView:'View',cmDiff:'Differences are highlighted'});
+const cmpSheet=(a,b)=>{const p=find(a);if(!p)return;
+  // Start with the closest match: same power first, then the nearest price.
+  const L=P.filter(x=>x.id!=a).sort((x,y)=>Math.abs(x.hp-p.hp)-Math.abs(y.hp-p.hp)||Math.abs(x.price-p.price)-Math.abs(y.price-p.price)),q=find(b)||L[0];if(!q)return;
+  const rows=[['cmPrice',x=>money(x.price)],['cmInst',x=>money(x.price+instPrice(x.hp))],['power',x=>num(x.hp)+' '+t('hp')],['type',x=>t(x.inv?'inv':'std')],['mode',x=>t(x.heat?'heat':'cool')],['warranty',x=>num(x.w)+' '+t('years')],...(p.rc||q.rc?[['cmRate',x=>x.rc?`★ ${num(x.rv)} (${num(x.rc)})`:'—']]:[])];
+  open(`${sheetHead(t('cmT'))}<label class="fld" style="margin-top:0"><span>${t('cmPick')}</span><select class="in" id="cmSel" data-id="${esc(a)}">${L.map(x=>`<option value="${esc(x.id)}" ${x.id==q.id?'selected':''}>${esc(x[S.lang])}</option>`).join('')}</select></label>
+  <table class="cmp"><thead><tr><td></td>${[p,q].map(x=>`<th scope="col"><div class="pimg">${pic(x,'thumb')}</div>${esc(x[S.lang])}</th>`).join('')}</tr></thead>
+  <tbody>${rows.map(([k,f])=>`<tr class="${f(p)==f(q)?'':'df'}"><th scope="row">${t(k)}</th><td>${f(p)}</td><td>${f(q)}</td></tr>`).join('')}</tbody>
+  <tfoot><tr><td></td>${[p,q].map(x=>`<td><button class="btn" data-act="open" data-id="${esc(x.id)}">${t('cmView')}</button></td>`).join('')}</tr></tfoot></table><p class="note">${t('cmDiff')}</p>`)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act=cmp]');if(b)cmpSheet(b.dataset.id)});
+document.addEventListener('change',e=>{if(e.target.id=='cmSel'){const a=e.target.dataset.id,v=e.target.value;cmpSheet(a,v);$('#cmSel').focus()}});
 
 // ===== Order again =====
 // Puts an old order's products back in the cart at today's prices, or opens the booking page
