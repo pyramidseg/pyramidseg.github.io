@@ -65,6 +65,19 @@ group('AC size calculator (index.html)');
   check('area as "4 × 5", Arabic digits', readArea('4 × 5') === 20 && readArea('٢٠') === 20 && Number.isNaN(readArea('')));
 }
 
+// ---------------------------------------------------------------- maintenance reminders
+group('Maintenance reminders (admin.html)');
+{
+  const { dueList } = load(ADMIN, ['tsDate', 'serviceDate', 'dueList']);
+  const now = new Date(2026, 11, 19), b = (phone, date, x = {}) => ({ id: phone + date, phone, type: 'b', svc: 'clean', status: 3, date, ...x });
+  const phones = L => dueList(L, now).map(x => x.o.phone).join();
+  check('7 months ago: due', phones([b('1', '2026-05-10')]) === '1');
+  check('3 months ago: not yet', phones([b('1', '2026-09-10')]) === '');
+  check('old visit plus a recent one: not due', phones([b('1', '2026-05-10'), b('1', '2026-10-10')]) === '');
+  check('open booking, already reminded, or cancelled: left out', phones([b('1', '2026-05-10'), b('1', '2026-12-22', { status: 1 }), b('2', '2026-05-10', { rem: 1 }), b('3', '2026-05-10', { status: -1 })]) === '');
+  check('gas refill alone is not a service visit', phones([b('1', '2026-05-10', { svc: 'gas' })]) === '');
+}
+
 // ---------------------------------------------------------------- images
 group('Image sizes (index.html)');
 {
