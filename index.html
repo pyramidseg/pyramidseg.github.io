@@ -891,6 +891,7 @@ V.cart=()=>{
   return `<div>${S.cart.map((c,i)=>{const p=find(c.id);if(!p)return'';return `<div class="ci">
    <div class="pimg">${pic(p,'thumb')}</div>
    <div><h3>${esc(p[S.lang])}</h3><div class="price" style="font-size:15px;margin-top:2px">${money(p.price)}</div>
+   ${cartShort().includes(c.id)?`<div class="err" style="margin:4px 0 0">${+p.stock>0?t('stOnly').replace('{x}',num(p.stock)):t('stOut')}</div>`:''}
    ${p.hp?`<label class="sw">${t('withInst')} +${money(instPrice(p.hp))}<input type="checkbox" data-act="inst" data-i="${i}" ${c.inst?'checked':''}></label>`:''}
    <div class="row"><div class="stp"><button data-act="cq" data-i="${i}" data-v="-1" aria-label="${t('dec')}">−</button><span>${num(c.q)}</span><button data-act="cq" data-i="${i}" data-v="1" aria-label="${t('inc')}">+</button></div><button class="rm" data-act="rm" data-i="${i}" aria-label="${t('rmv')}">${ic('trash')}</button></div>
    </div></div>`}).join('')}</div>
@@ -1017,7 +1018,12 @@ const close=()=>{hideSheet();if(sheetH){sheetH=false;if(history.state&&history.s
 addEventListener('popstate',()=>{if(popSkip){popSkip=false;return}if(sheetH){sheetH=false;hideSheet()}});
 const bump=()=>{const d=$('#cartCount');if(d){d.classList.remove('bump');void d.offsetWidth;d.classList.add('bump')}};
 const refreshCount=()=>{const n=cartTotals().n,d=$('#cartCount');if(d)d.textContent=n?num(n):''};
-const addCart=(id,q,inst)=>{const c=S.cart.find(c=>c.id==id&&!!c.inst==!!inst);if(c)c.q=Math.min(10,c.q+q);else S.cart.push({id,q,inst:!!inst});save();refreshCount();bump();toast(t('added'))};
+const addCart=(id,q,inst)=>{const c=S.cart.find(c=>c.id==id&&!!c.inst==!!inst);if(c)c.q=Math.min(10,c.q+q);else if(S.cart.length>=CARTN){toast(t('cartMax'),'x');return false}else S.cart.push({id,q,inst:!!inst});save();refreshCount();bump();toast(t('added'))};
+// How many more of a product fit in the cart, and which cart products are over the stock.
+// firestore.rules can check 8 lines per order (7 when most include installation, 6 with a coupon).
+const CARTN=8;const cartOver=()=>S.cart.length>CARTN||(S.cart.length==CARTN&&S.cart.filter(c=>c.inst).length>4);
+const stockRoom=id=>{const p=find(id);if(!p||p.stock==null||p.stock==='')return Infinity;return +p.stock-S.cart.filter(c=>c.id==id).reduce((a,c)=>a+c.q,0)};
+const cartShort=()=>[...new Set(S.cart.map(c=>c.id))].filter(id=>stockRoom(id)<0);
 const genNo=p=>{let n;try{n=crypto.getRandomValues(new Uint32Array(1))[0]%90000000}catch(e){n=Math.floor(Math.random()*90000000)}return p+'-'+String(10000000+n)};
 const sheetHead=title=>`<div class="grab"></div><div class="shd"><h2>${title}</h2><button class="x" data-act="close" aria-label="${t('close')}">${ic('x')}</button></div>`;
 
@@ -1105,9 +1111,9 @@ document.addEventListener('click',e=>{
     $$('[data-act=day]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v==svc.day));
     $('#unitsV').textContent=num(svc.units);$('#bTot').textContent=money(SV.find(s=>s.id==svc.id).price*svc.units);
   }
-  else if(a=='cq'){const c=S.cart[+el.dataset.i];c.q=Math.max(1,Math.min(10,c.q+ +v));save();render()}
+  else if(a=='cq'){const c=S.cart[+el.dataset.i],room=stockRoom(c.id);if(+v>0&&room<1){toast(t('stMax'),'x');return}c.q=Math.max(1,Math.min(10,c.q+ +v));save();render()}
   else if(a=='rm'){S.cart.splice(+el.dataset.i,1);save();render()}
-  else if(a=='checkout')checkout();
+  else if(a=='checkout'){if(cartShort().length)toast(t('stFix'),'x');else if(cartOver())toast(t('cartMax'),'x');else checkout()}
   else if(a=='pay'){pay=v;$$('[data-act=pay]').forEach(b=>b.setAttribute('aria-pressed',b===el))}
   else if(a=='areas')open(`${sheetHead(t('pickArea'))}<div class="areas">${AREAS[S.lang].map((x,i)=>`<button class="pm" data-act="setarea" data-v="${i}" aria-pressed="${i==S.area}"><span>${ic('pin')}</span>${x}</button>`).join('')}</div>`);
   else if(a=='setarea'){S.area=+v;save();close();render()}
@@ -1143,7 +1149,10 @@ document.addEventListener('submit',e=>{
     const items=S.cart.map(c=>{const p=find(c.id);return p?{id:p.id,name:p.ar,price:p.price,q:c.q,inst:!!(c.inst&&p.hp),instPrice:c.inst&&p.hp?instPrice(p.hp):0}:null}).filter(Boolean);
     submitOrder({no,type:'o',name:$('#cName').value.trim(),phone:$('#cPhone').value.replace(/\s/g,''),area:AREAS.ar[+$('#cArea').value],addr:$('#cAddr').value.trim(),pay,items,sub:x.sub,inst:x.inst,del:x.del,tot:x.tot,lang:S.lang})
      .then(id=>{S.orders.unshift({id,status:0,type:'o',no,n:x.n,tot:x.tot});S.cart=[];save();render();doneSheet(t('orderedT'),t('orderNo'),no,id)})
-     .catch(()=>{$('#cErr').textContent=t('netErr');btn.disabled=false;btn.textContent=lbl});
+     .catch(async er=>{
+       // The server refused it: a price or stock changed since this phone loaded the catalogue.
+       if(er&&er.code=='permission-denied'){close();await loadCatalog();go('cart');toast(t('stChanged'),'x');return}
+       $('#cErr').textContent=t('netErr');btn.disabled=false;btn.textContent=lbl});
   }
 });
 window.addEventListener('hashchange',()=>{const r=routeOf(location.hash.slice(1));if(r&&(r!=view||r=='track')){view=r;sheetH=false;hideSheet();render();window.scrollTo(0,0)}if(pendingP&&!openPending()){pendingP='';try{history.replaceState(null,'','#shop')}catch(e){}toast(t('pNF'),'x')}});
@@ -1318,6 +1327,8 @@ const addBell=()=>{const tr=$('#top .tr');if(!tr||tr.querySelector('.bellb'))ret
 new MutationObserver(addBell).observe($('#top'),{childList:true});addBell();}
 
 // ===== Stock (inventory) =====
+Object.assign(T.ar,{stMax:'دي كل الكمية المتاحة',stFix:'في منتج كميته مش متاحة، عدّل السلة الأول',stOnly:'المتاح {x} بس',stOut:'الكمية نفذت، شيله من السلة',cartMax:'الطلب الواحد لحد 8 أصناف، أو 7 لو أغلبها بتركيب',stChanged:'سعر أو كمية منتج اتغيرت، راجع السلة وابعت الطلب تاني'});
+Object.assign(T.en,{stMax:'That is all we have in stock',stFix:'Something in your cart is not available, fix the cart first',stOnly:'Only {x} available',stOut:'Sold out, please remove it',cartMax:'One order can have 8 different items, or 7 when most include installation',stChanged:'A price or quantity changed. Check your cart and order again'});
 {const has=p=>p&&p.stock!=null&&p.stock!=='';const oos=p=>has(p)&&+p.stock<=0;const low=p=>has(p)&&+p.stock>0&&+p.stock<=3;
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act=quick],[data-act=dadd]');if(!el)return;const p=find(el.dataset.id);if(!p)return;const ar=S.lang=='ar';
 if(oos(p)){e.stopImmediatePropagation();e.preventDefault();toast(ar?'للأسف الكمية نفذت':'Sorry, sold out');return}

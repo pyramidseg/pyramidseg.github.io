@@ -38,7 +38,7 @@ service cloud.firestore {
     // The per-line price, instPrice and name are only labels; the admin panel flags any that
     // do not match. Test every change here with a full 10-line cart.
     function line(l, p) {
-      return l.q is int && l.q > 0 && l.q < 11 && !p.get('hidden', false)
+      return l.q is int && l.q > 0 && (p.get('stock', null) == null ? 10 : p.stock) >= l.q && !p.get('hidden', false)
         ? l.q * (p.price * 10000000 + (l.inst ? instFor(p.hp) : 0)) : null;
     }
     function cartSum(it, n) {
