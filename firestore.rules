@@ -30,46 +30,39 @@ service cloud.firestore {
       return hp <= 1.5 ? 1200 : (hp <= 2.25 ? 1500 : (hp <= 3 ? 1800 : 2500));
     }
 
-    // ----- one cart line (checks up to 10 lines) -----
-    function itemOk(items, i) {
-      return items.size() <= i || (
-        items[i].keys().hasOnly(['id', 'name', 'price', 'q', 'inst', 'instPrice'])
-        && items[i].id is string
-        && str(items[i].name, 400)
-        && items[i].q is int && items[i].q >= 1 && items[i].q <= 10
-        && items[i].inst is bool
-        && prod(items[i].id).get('hidden', false) != true
-        && items[i].price == prod(items[i].id).price
-        && (items[i].inst
-              ? items[i].instPrice == instFor(prod(items[i].id).get('hp', 0))
-              : items[i].instPrice == 0)
-      );
+    // ----- cart lines (up to 10) -----
+    // Firestore stops at 1000 evaluated expressions per check, so each line is checked and
+    // added up in one go, from the catalogue's own price and the installation price list.
+    // Products and installation share one number: products x 10,000,000 + installation.
+    // A bad line gives null, which makes the sum fail and the order is refused.
+    // The per-line price, instPrice and name are only labels; the admin panel flags any that
+    // do not match. Test every change here with a full 10-line cart.
+    function line(l, p) {
+      return l.q is int && l.q > 0 && l.q < 11 && !p.get('hidden', false)
+        ? l.q * (p.price * 10000000 + (l.inst ? instFor(p.hp) : 0)) : null;
     }
-    function line(items, i) {
-      return items.size() <= i ? 0 : items[i].price * items[i].q;
-    }
-    function instLine(items, i) {
-      return items.size() <= i ? 0 : items[i].instPrice * items[i].q;
-    }
-    function subOf(it) {
-      return line(it, 0) + line(it, 1) + line(it, 2) + line(it, 3) + line(it, 4)
-        + line(it, 5) + line(it, 6) + line(it, 7) + line(it, 8) + line(it, 9);
-    }
-    function instOf(it) {
-      return instLine(it, 0) + instLine(it, 1) + instLine(it, 2) + instLine(it, 3) + instLine(it, 4)
-        + instLine(it, 5) + instLine(it, 6) + instLine(it, 7) + instLine(it, 8) + instLine(it, 9);
+    function cartSum(it, n) {
+      return line(it[0], prod(it[0].id)) + (n < 2 ? 0 :
+        line(it[1], prod(it[1].id)) + (n < 3 ? 0 :
+        line(it[2], prod(it[2].id)) + (n < 4 ? 0 :
+        line(it[3], prod(it[3].id)) + (n < 5 ? 0 :
+        line(it[4], prod(it[4].id)) + (n < 6 ? 0 :
+        line(it[5], prod(it[5].id)) + (n < 7 ? 0 :
+        line(it[6], prod(it[6].id)) + (n < 8 ? 0 :
+        line(it[7], prod(it[7].id)) + (n < 9 ? 0 :
+        line(it[8], prod(it[8].id)) + (n < 10 ? 0 :
+        line(it[9], prod(it[9].id)))))))))));
     }
 
     function validPurchase(d) {
       let it = d.items;
+      let n = it.size();
       return d.keys().hasOnly(['no', 'type', 'name', 'phone', 'area', 'addr', 'pay', 'items',
                                'sub', 'inst', 'del', 'tot', 'lang', 'uid', 'status', 'createdAt'])
         && d.pay == 'cash'
-        && it is list && it.size() >= 1 && it.size() <= 10
-        && itemOk(it, 0) && itemOk(it, 1) && itemOk(it, 2) && itemOk(it, 3) && itemOk(it, 4)
-        && itemOk(it, 5) && itemOk(it, 6) && itemOk(it, 7) && itemOk(it, 8) && itemOk(it, 9)
-        && d.sub == subOf(it)
-        && d.inst == instOf(it)
+        && n >= 1 && n <= 10
+        && d.sub * 10000000 + d.inst == cartSum(it, n)
+        && d.sub is int && d.inst is int && d.inst >= 0 && d.inst < 10000000
         && d.del == (d.sub >= 10000 ? 0 : 150)
         && d.tot == d.sub + d.inst + d.del;
     }
