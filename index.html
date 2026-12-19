@@ -933,7 +933,7 @@ let TR=null,trUnsub=null;
 const stopTrack=()=>{if(trUnsub){trUnsub();trUnsub=null}TR=null};
 const trPaint=id=>{if(view=='track'&&trackId==id&&!$('#ov').classList.contains('on'))$('#app').innerHTML=V.track()};
 const rememberOrder=(id,o)=>{const ex=S.orders.find(x=>x.id==id);if(ex){if(ex.status!==o.status){ex.status=o.status;save()}return}
-  S.orders.unshift({id,status:o.status,type:o.type=='b'?'b':'o',no:o.no,svc:o.svc,when:o.type=='b'?(o.date||'')+' · '+(o.slot||''):'',n:(o.items||[]).reduce((a,i)=>a+(+i.q||0),0),tot:o.tot});save()};
+  S.orders.unshift({id,via:1,status:o.status,type:o.type=='b'?'b':'o',no:o.no,svc:o.svc,when:o.type=='b'?(o.date||'')+' · '+(o.slot||''):'',n:(o.items||[]).reduce((a,i)=>a+(+i.q||0),0),tot:o.tot});save()};
 const startTrack=async id=>{if(trUnsub){trUnsub();trUnsub=null}TR={id,st:'load'};const d=await fbReady;if(trackId!==id||view!='track')return;
   if(!d){TR={id,st:'err'};trPaint(id);return}
   trUnsub=d.collection('orders').doc(id).onSnapshot(x=>{TR=x.exists?{id,st:'ok',o:x.data()}:{id,st:'nf'};if(x.exists)rememberOrder(id,x.data());trPaint(id)},()=>{TR={id,st:'nf'};trPaint(id)})};
@@ -951,7 +951,7 @@ V.track=()=>{
 <section class="card" style="margin-top:12px"><span class="lab">${b?t('trackSvc'):t('trackItems')}</span>${b
   ?`<div class="srow"><span>${esc((SV.find(s=>s.id==o.svc)||{})[S.lang]||o.svcName||'')} × ${num(o.units)}</span><b>${money(o.tot)}</b></div>${when?`<div class="srow"><span>${t('trackWhen')}</span><b>${esc(when)}</b></div>`:''}`
   :items+`${o.disc?`<div class="srow"><span>${t('cpD')} (${esc(o.coupon)})</span><b style="color:var(--ok)">−${money(o.disc)}</b></div>`:''}${o.inst?`<div class="srow"><span>${t('instFee')}</span><b>${money(o.inst)}</b></div>`:''}<div class="srow"><span>${t('delivery')}</span><b>${o.del?money(o.del):t('free')}</b></div><div class="srow tot"><span>${t('total')}</span><span>${money(o.tot)}</span></div>`}</section>
-${rateCard(TR.id,o)}<button class="btn full" style="margin-top:12px" data-act="again" data-v="${esc(TR.id)}">${t(b?'agB':'agO')}</button><button class="btn ghost full" style="margin-top:8px" data-act="tshare" data-v="${esc(TR.id)}">${t('trackShare')}</button>${contactHTML()}`;
+${rateCard(TR.id,o)}<button class="btn full" style="margin-top:12px" data-act="again" data-v="${esc(TR.id)}">${t(b?'agB':'agO')}</button><button class="btn ghost full" style="margin-top:8px" data-act="tshare" data-v="${esc(TR.id)}">${t('trackShare')}</button>${canCancel(TR.id,o)?`<button class="dlink" data-act="ocancel">${t(b?'ccB':'ccO')}</button>`:''}${contactHTML()}`;
 };
 document.addEventListener('click',e=>{const ps=e.target.closest('[data-act=pshare]');if(ps){const p=find(ps.dataset.id);if(!p)return;const url=location.origin+location.pathname+'#p/'+encodeURIComponent(p.id),title=p[S.lang],text=title+' — '+money(p.price);if(navigator.share)navigator.share({title,text,url}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>toast(t('pCopied'))).catch(()=>toast(url));else toast(url);return}
   const b=e.target.closest('[data-act=track],[data-act=tshare]');if(!b)return;const id=b.dataset.v;if(!id)return;
@@ -1374,6 +1374,19 @@ if(txt){if(!b){b=document.createElement('span');b.className='stk';const im=c.que
 const da=document.querySelector('[data-act=dadd]');if(da){const p=find(da.dataset.id);if(oos(p)&&!da.disabled){da.disabled=true;da.textContent=ar?'نفذت الكمية':'Sold out'}}};
 new MutationObserver(()=>{if(!busy){busy=true;requestAnimationFrame(mark)}}).observe(document.getElementById('app'),{childList:true,subtree:true});
 new MutationObserver(()=>{if(!busy){busy=true;requestAnimationFrame(mark)}}).observe(document.getElementById('ov')||document.body,{childList:true,subtree:true});}
+
+// ===== Cancel my order =====
+// Allowed until we confirm it. The button shows only on the phone that placed the order (or
+// for its signed-in owner), not for someone who opened a shared tracking link.
+Object.assign(T.ar,{ccO:'إلغاء الطلب',ccB:'إلغاء الحجز',ccS:'متأكد؟ تقدر تلغي لحد ما نأكد معاك. لو غيّرت رأيك بعدها، اطلب من جديد.',ccYes:'أيوه، إلغي',ccNo:'لأ، سيبه',ccOk:'اتلغى',ccLate:'اتأكد خلاص ومينفعش يتلغي من هنا، كلّمنا'});
+Object.assign(T.en,{ccO:'Cancel order',ccB:'Cancel booking',ccS:'Are you sure? You can cancel until we confirm it. If you change your mind later, just order again.',ccYes:'Yes, cancel it',ccNo:'No, keep it',ccOk:'Cancelled',ccLate:'It is already confirmed and cannot be cancelled here. Please contact us'});
+const canCancel=(id,o)=>{if(o.status!==0)return false;if(o.uid)return !!(USER&&USER.uid==o.uid);const m=S.orders.find(x=>x.id==id);return !!m&&!m.via};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=ocancel],[data-act=ocancelok]');if(!b||!TR||!TR.o)return;const id=TR.id,o=TR.o;
+  if(b.dataset.act=='ocancel'){open(`${sheetHead(t(o.type=='b'?'ccB':'ccO'))}<p style="color:var(--mut);margin:0 0 14px">${t('ccS')}</p><div class="err" role="alert" id="ccErr"></div><button class="btn full" style="background:var(--acc)" data-act="ocancelok">${t('ccYes')}</button><button class="btn ghost full" style="margin-top:8px" data-act="close">${t('ccNo')}</button>`);return}
+  b.disabled=true;const d=await fbReady;
+  try{if(!d)throw new Error('offline');const w=d.batch();w.update(d.collection('orders').doc(id),{status:-1,cby:'c'});if(o.slotId)slotMove(w,d,id,o.slotId,-1);await w.commit();
+    const m=S.orders.find(x=>x.id==id);if(m){m.status=-1;save()}close();trPaint(id);toast(t('ccOk'))}
+  catch(er){$('#ccErr').textContent=er&&er.code=='permission-denied'?t('ccLate'):t('netErr');b.disabled=false}});
 
 // ===== Booking slots =====
 // settings/booking.cap = {s0..s3}: bookings allowed per slot (missing = no limit, 0 = closed).
